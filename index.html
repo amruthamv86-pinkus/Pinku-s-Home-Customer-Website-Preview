@@ -5,7 +5,7 @@
   <meta name="robots" content="noindex,nofollow"/>
   <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
   <title>
-   Pinku's Home — Public UI Test V9.6
+   Pinku's Home — Public UI Test V9.7
   </title>
   <style>
    
@@ -171,10 +171,10 @@ html,body {width:100%;max-width:100%;overflow:hidden;}
   </button>
   <form class="card" id="setup">
    <strong>
-    Public UI test · V9.6
+    Public UI test · V9.7
    </strong>
    <p>
-    Use only a dedicated, website-restricted Google Maps browser test key, or preview without a map. All properties and prices are fictional. No real enquiries.
+    Use only a dedicated, website-restricted Google Maps browser test key, or preview without a map. All properties and prices are fictional. Online submissions are simulated. WhatsApp opens a real chat with a labelled test message.
    </p>
    <input autocomplete="off" id="key" placeholder="Maps JavaScript API key" required="" type="password"/>
    <button class="primary">
@@ -396,7 +396,8 @@ function dailyState() {
 let limitTimer;
 
 let pendingHome = -1, demoReference = "", submittedCount = 0;
-function invalidateEnquiry() { consent = false; submitted = false; }
+let contactSaved = false;
+function invalidateEnquiry() { submitted = false; }
 function addPending() {
     if (pendingHome >= 0 && !short.has(pendingHome) && short.size < CONFIG.maximumShortlistedProperties) {
         short.add(pendingHome); pendingHome = -1; invalidateEnquiry();
@@ -432,7 +433,7 @@ function enquiryMessage() {
     return "Hello Pinku's Home, I am interested in the following accommodation options:\n\n" + [...short].map((i,j) => {
         const h = homes[i], r = room(h), m = MODELS[h.model];
         return `${j+1}. ${h.name}${h.demo ? ' (fictional demo)' : ''} — ${h.bhk ? h.bhk+' BHK' : 'BHK pending'}\nRoom rent: ${money(r)}\nDeposit: ${money(deposit(h))}\nBrokerage: ${m && r != null ? money(r*m.brokerage) : 'Pending confirmation'}`;
-    }).join('\n\n') + (valid() ? `\n\nMy WhatsApp number: +91 ${phone}` : "") + "\nPlease share further details.";
+    }).join('\n\n') + "\nPlease share further details.";
 }
 function renderList(preserveScroll = false) {
     clearInterval(limitTimer);
@@ -443,7 +444,7 @@ function renderList(preserveScroll = false) {
         l.innerHTML = `<div id="successView" role="status"><span style="font-size:32px;color:var(--teal)" aria-hidden="true">✓</span><h2>You're one step closer to home!</h2><strong>Thank you for choosing Pinku's Home.</strong><p>Demo enquiry completed successfully. In the live service, our team will help you find your new home and flatmates.</p><small>Demo reference: ${demoReference} · ${submittedCount} new property interests recorded in this demo</small><small>No enquiry was transmitted or saved to a server.</small><button id="successExplore" class="primary">Explore more homes</button><button id="successChat" class="wa">Chat with us on WhatsApp ↗</button><button id="reviewShortlist">Review shortlist</button></div>`;
         $('successExplore').onclick = dismiss;
         $('successChat').onclick = openWhatsApp;
-        $('reviewShortlist').onclick = () => { submitted = false; consent = false; renderList(); };
+        $('reviewShortlist').onclick = () => { submitted = false; renderList(); };
         l.scrollTop = 0;
         return;
     }
@@ -453,32 +454,33 @@ function renderList(preserveScroll = false) {
     ${pendingHome>=0&&!short.has(pendingHome)?`<small>${short.size>=CONFIG.maximumShortlistedProperties?'Shortlist full. Remove a home, then add the selected property.':'Selected property not shortlisted.'}</small>${short.size<CONFIG.maximumShortlistedProperties?`<button id="addPending">Add ${homes[pendingHome].name}</button>`:""}`:''}
     <button id="explore" type="button">Explore more homes</button>
     <strong>Interested in knowing more?</strong>
-    <label for="phone">WhatsApp number (+91)</label><div class="phone-row"><input id="phone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit number"></div>
-    <label class="consent"><input id="consent" type="checkbox" ${consent?'checked':''}>I agree to receive a callback or WhatsApp message on the number provided regarding my accommodation enquiry.</label>
-    <div class="submit-actions"><button id="submit" class="primary">${submitted?'Submitted (demo)':'Submit enquiry'}</button><button id="whatsapp" class="wa">WhatsApp ↗</button></div><small id="enquiryStatus">${submitted?'Demo only — no enquiry transmitted.':'Prototype only. Use a fictional test number; WhatsApp is simulated.'}</small>`;
-    $('phone').value = phone;
+    ${contactSaved ? `<div class="phone-row"><small>Contact details saved</small><button id="editPhone" type="button">Edit mobile number</button></div>` : `<label for="phone">WhatsApp number (+91)</label><div class="phone-row"><input id="phone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit number"></div>
+    <label class="consent"><input id="consent" type="checkbox" ${consent?'checked':''}>I agree to receive a callback or WhatsApp message on the number provided regarding my accommodation enquiry.</label>`}
+    <div class="submit-actions"><button id="submit" class="primary">${submitted?'Submitted (demo)':'Submit enquiry'}</button><button id="whatsapp" class="wa">WhatsApp ↗</button></div><small id="enquiryStatus">${submitted?'Demo only — no enquiry transmitted.':'Preview only. Use a fictional test number; WhatsApp opens a real chat.'}</small>`;
+    if ($('phone')) $('phone').value = phone;
+    if ($('editPhone')) $('editPhone').onclick = () => { contactSaved=false; consent=false; submitted=false; renderList(true); $('phone').focus(); };
 
     const update = () => {
         const ready = valid(), state = dailyState();
         $('submit').disabled = !ready || !short.size || !consent || submitted || !!state.reason;
         $('submit').textContent = ready && state.fresh.length ? `Submit ${state.fresh.length} new interest${state.fresh.length===1?'':'s'}` : 'Submit enquiry';
-        $('enquiryStatus').textContent = ready && short.size ? (state.reason || `${short.size-state.fresh.length} already submitted today; ${state.fresh.length} new. ${state.record.count}/${CONFIG.dailySubmissionLimit} submissions used today. Demo only.`) : 'Prototype only. Use a fictional test number; WhatsApp is simulated.';
+        $('enquiryStatus').textContent = ready && short.size ? (state.reason || `${short.size-state.fresh.length} already submitted today; ${state.fresh.length} new. ${state.record.count}/${CONFIG.dailySubmissionLimit} submissions used today. Demo only.`) : 'Preview only. Use a fictional test number; WhatsApp opens a real chat.';
         l.querySelectorAll('.jump').forEach(b=>{const i=+b.dataset.i; const h=homes[i]; b.textContent=h.name+' · '+(room(h)==null?'Rent on request':money(room(h))+'/room')+(ready&&state.record.items.has(i)?' · Already submitted today':'');});
         $('whatsapp').disabled = !short.size;
     };
-    $('phone').oninput = () => { phone = $('phone').value.replace(/\D/g,'').slice(0,10); $('phone').value=phone; invalidateEnquiry(); $('consent').checked=false; update(); };
+    if ($('phone')) $('phone').oninput = () => { phone = $('phone').value.replace(/\D/g,'').slice(0,10); $('phone').value=phone; invalidateEnquiry(); $('consent').checked=false; update(); };
     l.querySelectorAll('.jump').forEach(b=>b.onclick=()=>openPanel(+b.dataset.i,true));
     l.querySelectorAll('.remove').forEach(b=>b.onclick=()=>{short.delete(+b.dataset.i); if(pendingHome===+b.dataset.i) pendingHome=-1; invalidateEnquiry(); paint(); renderList(true);});
     if ($('addPending')) $('addPending').onclick=()=>{addPending();paint();renderList(true);};
-    $('consent').onchange=()=>{consent=$('consent').checked;update();};
-    $('submit').onclick=()=>{const state=dailyState(); if(!valid()||!short.size||!consent||submitted||state.reason)return; state.fresh.forEach(i=>state.record.items.add(i)); state.record.count++; demoLedger.set(phone+'|'+istDay(),state.record); demoLedger.set(phone+'|last',Date.now()); submitted=true; submittedCount=state.fresh.length; demoReference='DEMO-'+Date.now().toString(36).toUpperCase(); renderList();};
+    if ($('consent')) $('consent').onchange=()=>{consent=$('consent').checked;update();};
+    $('submit').onclick=()=>{const state=dailyState(); if(!valid()||!short.size||!consent||submitted||state.reason)return; state.fresh.forEach(i=>state.record.items.add(i)); state.record.count++; demoLedger.set(phone+'|'+istDay(),state.record); demoLedger.set(phone+'|last',Date.now()); submitted=true; contactSaved=true; submittedCount=state.fresh.length; demoReference='DEMO-'+Date.now().toString(36).toUpperCase(); renderList();};
     $('whatsapp').onclick=openWhatsApp;
     $('explore').onclick=dismiss;
     update();
     l.scrollTop = previousScroll;
     limitTimer=setInterval(()=>{if($('enquiry').hidden||!$('submit')){clearInterval(limitTimer);return;} update();},1000);
 }
-function openWhatsApp() { alert('Test only: WhatsApp message not sent.'); }
+function openWhatsApp() { if (!short.size) return; const message = 'TEST ONLY — Pinku’s Home V9.7 preview. All properties and prices are fictional.\n\n' + enquiryMessage(); window.open('https://wa.me/919986898076?text=' + encodeURIComponent(message), '_blank', 'noopener,noreferrer'); }
 $('manageFull').onclick = () => { $('fullDialog').close(); openList(); };
 $('keepExploring').onclick = () => { $('fullDialog').close(); pendingHome=-1; dismiss(); };
 $('fullDialog').addEventListener('cancel', () => { pendingHome=-1; resetTimer(); });
