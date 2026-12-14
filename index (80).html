@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="utf-8"/>
+  <meta name="robots" content="noindex,nofollow"/>
+  <meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/>
+  <title>
+   Pinku's Home — Public UI Test V9.6
+  </title>
+  <style>
+   
+:root { --pink:#c51d65; --teal:#087f83; --selected:#ffdb32; }
+* { box-sizing:border-box; }
+body { margin:0; overflow:hidden; font:15px system-ui,sans-serif; color:#203c3b; }
+[hidden] { display:none!important; }
+#map { position:absolute; inset:0; background:#e8ede6; }
+/* Map canvas remains full viewport. */
+button,input { font:inherit; }
+button,.link { cursor:pointer; border:1px solid #cbd8d3; background:white; color:#08777c; border-radius:9px; padding:8px 12px; text-decoration:none; font-weight:650; }
+button:disabled { opacity:.45; cursor:default; }
+button:focus-visible,a:focus-visible { outline:2px solid #087f83; outline-offset:2px; }
+.primary { background:var(--pink); color:white; border:0; }
+.card { background:white; border-radius:14px; box-shadow:0 4px 24px #0003; }
+#setup { position:absolute; inset:16px 16px auto; max-width:420px; padding:18px; z-index:4; max-height:90dvh; overflow:auto; }
+input { width:100%; padding:10px; border:1px solid #b8c8c4; border-radius:8px; margin:8px 0; }
+#overview,#shortlist { position:absolute; top:12px; z-index:1; }
+#overview { left:12px; } #shortlist { right:12px; }
+#demoFlag { position:absolute; top:58px; left:12px; background:white; padding:5px; border-radius:5px; font-size:11px; z-index:1; }
+#panel,#enquiry { position:absolute; inset:auto 0 0; height:var(--panel-height); border-radius:14px 14px 0 0; z-index:2; overflow:hidden; }
+#panel { display:grid; grid-template-columns:var(--nav-width) minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); }
+#enquiry { padding:7px 12px; display:flex; flex-direction:column; gap:3px; }
+#rail { display:grid; grid-template-rows:repeat(3,minmax(0,1fr)); background:#f1f5f3; border-right:1px solid #dce5df; padding:2px; }
+#rail button { min-height:0; padding:1px; border:1px solid transparent; border-radius:6px; background:transparent; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; font-size:var(--nav-font); line-height:1.05; color:var(--tab-color); }
+#rail button svg { width:var(--nav-icon); height:var(--nav-icon); max-height:55%; opacity:.65; }
+#rail button[aria-selected=true] { background:white; border-color:var(--tab-color); font-weight:800; }
+#rail button[aria-selected=true] svg { opacity:1; }
+#propertyContent { padding:6px 9px; min-width:0; min-height:0; display:flex; flex-direction:column; gap:2px; }
+.top { display:flex; justify-content:space-between; align-items:start; gap:4px; }
+h1 { font-size:16px; margin:0; } .brand { color:var(--pink); font-weight:750; font-size:11px; }
+.close { padding:0 9px; font-size:19px; flex-shrink:0; }
+.layer { display:flex; flex-direction:column; gap:2px; min-height:0; }
+.layer p { margin:0; font-size:12px; line-height:1.2; } .layer small { font-size:10px; line-height:1.15; color:#526862; }
+.layer button,.layer a { padding:4px 6px; font-size:12px; text-align:center; }
+.rent { font-size:20px; font-weight:800; color:var(--teal); }
+#phone { margin:0; padding:5px; font-size:16px; }
+.consent { display:flex; gap:7px; align-items:start; font-size:12px; line-height:1.2; }
+.consent input { width:auto; margin:3px; flex-shrink:0; }
+.listrow { display:flex; justify-content:space-between; align-items:center; min-height:23px; }
+.listrow .jump { flex:1; text-align:left; border:0; }
+/* Fixed geographic anchor: only the 48px pin participates in marker layout. */
+.pin { position:relative; width:48px; height:48px; overflow:visible; }
+.pin-button { display:block; width:48px; height:48px; padding:0; border:0; background:none; position:relative; }
+.pin-button svg { display:block; filter:drop-shadow(0 2px 3px #0005); }
+.pin-label { position:absolute; top:100%; left:50%; transform:translateX(-50%); white-space:nowrap; background:white; padding:3px 6px; border-radius:6px; font-size:11px; pointer-events:none; }
+.tick { position:absolute; right:0; top:0; background:#168b58; color:white; border:2px solid white; border-radius:50%; padding:1px 4px; font-size:12px; }
+.bubble { position:absolute; left:50%; bottom:calc(100% + 12px); transform:translateX(-50%); width:clamp(146px, var(--bubble-width), 210px); background:var(--pin-color); border:3px solid white; border-radius:24px 24px 24px 6px; color:white; padding:7px 9px; box-shadow:0 3px 8px #0004; font-size:11px; line-height:1.25; }
+.bubble::after { content:''; position:absolute; top:100%; left:50%; transform:translateX(-50%); border-top:10px solid white; border-left:7px solid transparent; border-right:7px solid transparent; }
+.bubble strong { display:block; margin-bottom:3px; } .bubble-row { display:flex; align-items:center; gap:4px; justify-content:space-between; } .bubble-row span { white-space:nowrap; }
+.bubble { pointer-events:auto; }
+.more { touch-action:manipulation; width:28px; height:28px; padding:0; border:0; background:transparent; flex-shrink:0; } .more svg { width:28px; height:28px; }
+@media(max-height:650px) { #propertyContent { padding:3px 6px; } #rail button { font-size:9px; } #rail button svg { width:17px;height:17px; } h1 { font-size:14px; } .rent { font-size:17px; } .layer p { font-size:11px; } .layer small { font-size:9px; } }
+
+  
+.bubble { max-width:calc(100vw - 16px); }
+.bubble::after { left:var(--arrow-x,50%); }
+.bubble.below::after { top:auto; bottom:100%; border-top:0; border-bottom:10px solid white; }
+.more { width:44px; height:44px; display:grid; place-items:center; }
+.more svg { width:28px; height:28px; }
+#propertyContent { overflow:auto; }
+.interest-action { min-height:28px; padding:3px 8px!important; font-size:11px!important; flex-shrink:0; }
+.compact-header { grid-column:1/-1; display:flex; align-items:center; justify-content:space-between; gap:4px; padding:0 6px; min-height:30px; background:#f1f5f3; border-bottom:1px solid #dce5df; flex-shrink:0; }
+.compact-header .brand { font-size:13px; }
+.compact-header button { padding:3px 6px; font-size:11px; min-height:30px; border:0; background:transparent; }
+.compact-header .close { font-size:19px; min-width:32px; }
+.header-actions { font-size:11px; }
+.header-actions,.compact-actions { display:flex; align-items:center; gap:4px; }
+.compact-actions { justify-content:space-between; flex-shrink:0; }
+.compact-actions .interest-action { margin-left:auto; }
+#layer { flex:1; min-height:auto; }
+#propertyContent { padding:4px 6px; }
+/* Keep Google attribution unobscured in a narrow strip below the overlay. */
+#panel,#enquiry { bottom:24px; height:var(--panel-height); }
+
+.interest-action.saved,.wa { background:#087f83; color:white; }
+#enquiry { overflow:hidden; padding:0; }
+#listLayer { overflow:auto; min-height:0; flex:1; padding:6px 9px; }
+#listLayer { gap:5px; }
+.phone-row { display:flex; align-items:center; gap:6px; }
+.phone-row input { flex:1; min-width:0; }
+.phone-row button { min-height:36px; }
+.phone-row #submit { flex:1; }
+.listrow .remove { min-width:36px; min-height:32px; color:#a7194b; }
+
+/* V9.6 compact panel; action is independent of the scrolling content. */
+.compact-header { min-height:30px; }
+#headerShortlist { text-decoration:underline; text-underline-offset:2px; }
+#headerShortlist::after { content:' ›'; }
+#rail { background:#eef3f1; border:0; padding:1px 2px; }
+#rail button { border:0; gap:3px; font-weight:500; }
+#rail button svg { width:30px; height:30px; max-height:65%; opacity:1; }
+#rail button[aria-selected=true] { background:#dcebe7; font-weight:700; }
+#propertyContent { display:block; padding:4px 6px; overflow:auto; }
+#heading { font-size:13px; line-height:1.15; margin:0 0 2px; }
+#layer { display:block; }
+#layer p { font-size:11px; line-height:1.18; margin:0 0 2px; }
+#layer small { display:block; font-size:9px; line-height:1.15; margin:0 0 2px; }
+#layer .rent { font-size:18px; }
+#layer .total-rent { max-width:calc(100% - 112px); }
+#layer .link, #layer button { display:block; margin-bottom:4px; }
+#floatingInterest { position:absolute; right:6px; bottom:4px; z-index:3; min-width:106px; min-height:44px; box-shadow:0 2px 7px #0002; }
+#floatingInterest.saved { background:var(--teal); }
+
+/* V9.6 enquiry-only refinements */
+#listLayer { width:100%; max-width:700px; margin:0 auto; padding:8px 12px; }
+#listLayer .listrow { min-height:34px; }
+#listLayer .jump { padding:5px 3px; font-size:13px; }
+#listLayer .remove { width:36px; height:36px; padding:0; flex-shrink:0; }
+#listLayer .submit-actions { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+#listLayer .submit-actions button { min-height:40px; padding:6px; }
+#explore { min-height:36px; padding:5px; }
+#successView { text-align:center; display:flex; flex-direction:column; align-items:center; gap:8px; padding:8px; }
+#successView h2 { margin:0; font-size:19px; color:var(--teal); }
+#successView p { margin:0; font-size:13px; }
+#successView button { width:100%; max-width:320px; }
+#fullDialog { width:min(90vw,380px); border:0; border-radius:14px; padding:20px; color:#203c3b; box-shadow:0 8px 32px #0004; }
+#fullDialog::backdrop { background:#0006; }
+#fullDialog h2 { font-size:20px; margin:0 0 8px; }
+#fullDialog p { font-size:14px; }
+#fullDialog button { width:100%; margin-top:8px; min-height:44px; }
+#listCount { color:var(--teal); font-weight:700; }
+
+#rail {grid-template-rows:repeat(4,minmax(0,1fr));}
+#rail button svg {max-height:58%;}
+html,body {width:100%;max-width:100%;overflow:hidden;}
+#panel,#enquiry,#listLayer,.compact-header,.phone-row,.listrow {min-width:0;max-width:100%;}
+#listLayer {overflow-x:hidden;}
+.listrow .jump {min-width:0;overflow-wrap:anywhere;}
+.header-actions {min-width:0;}
+#likeToast {position:absolute;bottom:56px;right:8px;z-index:5;max-width:calc(100% - 16px);background:#087f83;color:white;border-radius:8px;padding:7px 10px;font-size:12px;pointer-events:none;}
+.heart-flight {position:absolute;right:24px;bottom:35px;z-index:6;color:var(--pink);font-size:24px;pointer-events:none;animation:heartFly 1s ease-out both;}
+@keyframes heartFly {from {transform:translate(0,0) scale(.7);opacity:1} to {transform:translate(var(--dx),-90px) scale(1.3);opacity:0}}
+@media(prefers-reduced-motion:reduce){.heart-flight{display:none;animation:none}}
+
+/* Unified bottom overlay: header is never recreated or scrolled. */
+#dock {position:absolute;left:var(--dock-margin);right:var(--dock-margin);bottom:24px;z-index:2;display:flex;flex-direction:column;overflow:hidden;border-radius:12px;height:var(--dock-height);transition:height var(--dock-animation) ease;min-width:0;}
+#dock .compact-header {min-height:var(--header-height);height:var(--header-height);flex:0 0 var(--header-height);}
+#dock[data-state=collapsed] .compact-header {border-bottom:0;}
+#dock #panel,#dock #enquiry {position:relative;inset:auto;height:auto;flex:1;min-height:0;border-radius:0;}
+#dock #panel {grid-template-rows:minmax(0,1fr);}
+#dock #enquiry {display:flex;}
+#dock #listLayer {display:block;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;}
+#listLayer > strong,#listLayer > label,#listLayer > small {display:block;margin:5px 0;}
+#listLayer > label.consent {display:flex;}
+#listLayer #explore,#listLayer #addPending {width:100%;margin:4px 0;}
+#listLayer .phone-row {margin:4px 0;}
+#listLayer .submit-actions {margin-top:6px;}
+#dock .header-actions {flex-shrink:0;}
+#dock #headerShortlist {white-space:nowrap;}
+#dock #propertyContent {overscroll-behavior:contain;}
+@media(prefers-reduced-motion:reduce){#dock{transition:none}}
+</style>
+ </head>
+ <body>
+  <div aria-label="Google map" id="map">
+  </div>
+  <div hidden="" id="demoFlag">
+   TEST ONLY · Fictional homes · No real enquiries
+  </div>
+  <button hidden="" id="overview">
+   Overview
+  </button>
+  <form class="card" id="setup">
+   <strong>
+    Public UI test · V9.6
+   </strong>
+   <p>
+    Use only a dedicated, website-restricted Google Maps browser test key, or preview without a map. All properties and prices are fictional. No real enquiries.
+   </p>
+   <input autocomplete="off" id="key" placeholder="Maps JavaScript API key" required="" type="password"/>
+   <button class="primary">
+    Load map
+   </button>
+   <p id="status" role="status">
+   </p>
+   <button id="preview" type="button">
+    Preview sample properties without map
+   </button>
+  </form>
+  <section id="dock" class="card" hidden data-state="collapsed" aria-label="Pinku's Home">
+   <header class="compact-header"><span class="brand">Pinku's Home</span><div class="header-actions"><button id="headerShortlist" type="button" aria-expanded="false">Shortlisted (0/3)</button><button aria-label="Collapse panel" class="close" id="close" hidden>×</button></div></header>
+   <section aria-label="Property details" hidden id="panel">
+    <nav aria-label="Property sections" id="rail" role="tablist"></nav>
+    <div id="propertyContent"><h1 id="heading">Demo home 0</h1><div class="layer" id="layer" role="tabpanel"></div></div>
+    <div id="likeToast" role="status" aria-live="polite" hidden></div><button id="floatingInterest" type="button" class="primary interest-action">Interested</button>
+   </section>
+   <section aria-label="Shortlist" hidden id="enquiry"><div class="layer" id="listLayer"></div></section>
+  </section>
+  <dialog id="fullDialog" aria-labelledby="fullTitle"><h2 id="fullTitle">Your shortlist is full</h2><p id="fullMessage"></p><p id="pendingName"></p><button id="manageFull" class="primary">Manage shortlist</button><button id="keepExploring">Keep exploring</button></dialog>
+  <script>
+   const CONFIG = Object.freeze({ markerVisibilityMarginPercent: 15, dockHeaderHeightPx: 32, dockMarginPx: 8, dockAnimationMs: 180, panelNavigationWidthPercent: 100 / 6, panelIconSizePx: 24, panelIconLabelSizePx: 10, panelIdleTimeoutSeconds: 45, tooltipIdleTimeoutSeconds: 45, panelMaxHeightPercent: 25, interestedPanelHeightPercent: 50, propertyFocusRadiusMetres: 500, markerLabelMinZoom: 16, tooltipMinZoom: 15, initialMapZoom: 11, maximumShortlistedProperties: 3, dailySubmissionLimit: 3, dailyUniquePropertyLimit: 9, submissionCooldownSeconds: 60, depositMultiplier: 4, expandedMarkerWidthPercent: 30, selectedBorderColor: "#ffdb32", autoDismissEnabled: true, pauseTimeoutDuringEnquiry: true });
+const MODELS = { SELF_LEASED: { enabled: true, brokerage: 0 }, PARTNER_MANAGED: { enabled: true, brokerage: 1, note: '(Managed properties attract brokerage)' }, DIRECT_OWNER: { enabled: false, brokerage: 1 } };
+const $ = id => document.getElementById(id), center = { lat: 12.9716, lng: 77.5946 };
+// All pins are fictional UI fixtures.
+const homes = [{ name: 'Demo home 0', lat: 12.975, lng: 77.706, bhk: null, total: null, model: null, demo: true }, ...Array.from({ length: 5 }, (_, i) => ({ name: 'Demo home ' + (i + 1), lat: 12.975 + [.0015, -.002, .0028, -.003, .0008][i], lng: 77.706 + [.002, -.0015, -.002, .0025, -.003][i], bhk: i % 2 ? 3 : 2, total: (i % 2 ? 3 : 2) * (18000 + i * 1000), model: i % 2 ? 'PARTNER_MANAGED' : 'SELF_LEASED', booked: i % 2, demo: true }))];
+let map, markers = [], current = -1, expanded = -1, active = 'Details', phone = '', consent = false, submitted = false, short = new Set(), timer, loading = false, preview = false;
+for (const [k, v] of Object.entries({ '--dock-height': CONFIG.dockHeaderHeightPx+'px', '--header-height': CONFIG.dockHeaderHeightPx+'px', '--dock-margin': CONFIG.dockMarginPx+'px', '--dock-animation': CONFIG.dockAnimationMs+'ms', '--bubble-width': CONFIG.expandedMarkerWidthPercent + 'vw', '--panel-height': CONFIG.panelMaxHeightPercent + 'dvh', '--nav-width': CONFIG.panelNavigationWidthPercent + '%', '--nav-icon': CONFIG.panelIconSizePx + 'px', '--nav-font': CONFIG.panelIconLabelSizePx + 'px' }))
+    document.documentElement.style.setProperty(k, v);
+const valid = () => /^[6-9]\d{9}$/.test(phone), money = n => n == null ? 'Pending' : '₹' + Math.round(n).toLocaleString('en-IN'), room = h => h.total == null ? null : h.total / h.bhk, deposit = h => room(h) == null ? null : room(h) * CONFIG.depositMultiplier, link = h => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(h.lat + ',' + h.lng), sections = [['Details', '#087f83'], ['Distances', '#8053b5'], ['Location', '#3679c9'], ['Shortlist', '#c51d65']];
+function icon(c) { return `<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="9" fill="${c}"/><path d="M11 20 V36 H29" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/><rect x="19" y="11" width="19" height="18" rx="2" fill="none" stroke="white" stroke-width="4"/></svg>`; }
+function navIcon(c) { return `<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="${c}"/><rect x="12" y="12" width="24" height="24" rx="4" fill="none" stroke="white" stroke-width="2.5"/></svg>`; }
+// Overlay layout never changes the map container dimensions.
+let propertyGesture = false;
+let projectionOverlay = null;
+let visibilityRequest = 0;
+function dock(on) {
+    const state = !on ? 'collapsed' : !$('enquiry').hidden ? 'shortlist' : 'details';
+    $('dock').dataset.state = state;
+    $('dock').style.setProperty('--dock-height', on ? (state==='shortlist'?CONFIG.interestedPanelHeightPercent:CONFIG.panelMaxHeightPercent)+'dvh' : CONFIG.dockHeaderHeightPx+'px');
+    $('close').hidden = !on;
+    $('headerShortlist').setAttribute('aria-expanded',String(state==='shortlist'));
+    if (!on) ++visibilityRequest;
+}
+function ensureMarkerVisible() {
+    const request = ++visibilityRequest;
+    const selected = current;
+    if (!map || selected < 0) return;
+    requestAnimationFrame(() => {
+        if (request !== visibilityRequest || selected !== current) return;
+        const panel = !$('panel').hidden ? $('panel') : !$('enquiry').hidden ? $('enquiry') : null;
+        const projection = projectionOverlay?.getProjection();
+        if (!panel || !projection || !isVisible(selected)) return;
+        const h = homes[selected];
+        const point = projection.fromLatLngToContainerPixel(new google.maps.LatLng(h.lat,h.lng));
+        if (!point) return;
+        const rect = $('map').getBoundingClientRect();
+        const panelTop = rect.height - 24 - rect.height * (panel.id==='enquiry'?CONFIG.interestedPanelHeightPercent:CONFIG.panelMaxHeightPercent)/100;
+        // Pin anchor is near its bottom; allow for its remaining lower edge.
+        if (point.y + 4 <= panelTop) return;
+        const target = Math.max(52, panelTop - rect.height * CONFIG.markerVisibilityMarginPercent / 100);
+        if (point.y > target) map.panBy(0, Math.ceil(point.y - target));
+    });
+}
+function dismiss() { $('likeToast').hidden = true; clearTimeout(timer); $('panel').hidden = true; $('enquiry').hidden = true; expanded = -1; current = -1; dock(false); paint(); }
+function resetTimer() { clearTimeout(timer); if (!CONFIG.autoDismissEnabled)
+    return; if (!$('enquiry').hidden || (!$('panel').hidden && active === 'Interested' && CONFIG.pauseTimeoutDuringEnquiry))
+    return; if (current >= 0 || !$('panel').hidden)
+    timer = setTimeout(dismiss, 1000 * (expanded >= 0 ? CONFIG.tooltipIdleTimeoutSeconds : CONFIG.panelIdleTimeoutSeconds)); }
+// Interactive bubble lives in Google's mouse-target pane, not outside the marker hitbox.
+let bubbleOverlay = null;
+function clearBubble() {
+    if (bubbleOverlay) { bubbleOverlay.setMap(null); bubbleOverlay = null; }
+}
+function showBubble(i, el, c) {
+    const h = homes[i], bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    bubble.style.setProperty('--pin-color', c);
+    bubble.innerHTML = `<strong>Pinku’s Home${h.demo ? ' · Demo' : ''}</strong><div class="bubble-row"><span>Rent ${money(room(h))}<br>Deposit ${money(deposit(h))}</span><button type="button" class="more" aria-label="See details">${icon(c)}</button></div>`;
+    bubble.querySelector('button').addEventListener('click', event => {
+        event.preventDefault(); event.stopPropagation(); propertyGesture = true; openPanel(i);
+    });
+    if (!map) { el.append(bubble); return; }
+    const overlay = new google.maps.OverlayView();
+    overlay.onAdd = () => {
+        overlay.getPanes().floatPane.append(bubble);
+        google.maps.OverlayView.preventMapHitsAndGesturesFrom(bubble);
+    };
+    overlay.draw = () => {
+        const point = overlay.getProjection().fromLatLngToDivPixel(new google.maps.LatLng(h.lat, h.lng));
+        if (!point) return;
+        const screen = overlay.getProjection().fromLatLngToContainerPixel(new google.maps.LatLng(h.lat, h.lng));
+        if (!screen) return;
+        const mapBox = $('map');
+        const w = Math.min(bubble.offsetWidth, mapBox.clientWidth - 16), height = bubble.offsetHeight;
+        const x = Math.max(8, Math.min(screen.x + 21.6 - w / 2, mapBox.clientWidth - w - 8));
+        const above = screen.y - 58 - height >= 8;
+        const y = Math.max(8, Math.min(above ? screen.y - 58 - height : screen.y + 12, mapBox.clientHeight - height - 8));
+        bubble.style.left = (point.x + x - screen.x) + 'px';
+        bubble.style.top = (point.y + y - screen.y) + 'px';
+        bubble.style.bottom = 'auto';
+        bubble.style.transform = 'none';
+        bubble.style.setProperty('--arrow-x', Math.max(12, Math.min(w-12, screen.x + 21.6 - x)) + 'px');
+        bubble.classList.toggle('below', !above);
+    };
+    overlay.onRemove = () => bubble.remove();
+    bubbleOverlay = overlay;
+    overlay.setMap(map);
+}
+// Marker rendering: the pin never changes dimensions or geographic anchor.
+function paint() {
+    clearBubble();
+    markers.forEach(({ el, m }, i) => {
+        const h = homes[i], saved = short.has(i), selected = current === i;
+        const c = saved ? '#087f83' : '#c51d65';
+        const stroke = selected ? CONFIG.selectedBorderColor : 'white';
+        el.className = 'pin';
+        el.style.setProperty('--pin-color', c);
+        el.innerHTML = `<button type="button" class="pin-button" aria-label="${h.name}" aria-pressed="${selected}"><svg width="48" height="48" viewBox="0 0 100 100" aria-hidden="true"><path d="M5 50 A45 45 0 1 1 50 95 H16 Q5 95 5 84Z" fill="${c}" stroke="${stroke}" stroke-width="${selected ? 8 : 5}"/><text x="50" y="70" text-anchor="middle" font-family="Georgia,serif" font-size="66" font-weight="bold" font-style="italic" fill="white">P</text></svg>${saved ? '<b class="tick">✓</b>' : ''}</button><span class="pin-label" ${selected || map && map.getZoom() < CONFIG.markerLabelMinZoom ? 'hidden' : ''}>${h.demo ? 'Demo · ' : ''}Pinku’s Home</span>`;
+        el.querySelector('.pin-button').onclick = event => { event.preventDefault(); event.stopPropagation(); propertyGesture = true; select(i); };
+        if (expanded === i) showBubble(i, el, c);
+        if (m)
+            m.zIndex = selected ? 100 : 1;
+    });
+    $('headerShortlist').textContent = `Shortlisted (${short.size}/${CONFIG.maximumShortlistedProperties})`;
+}
+// Camera changes are reserved for explicit navigation, not marker selection.
+function isVisible(i) {
+    return Boolean(map?.getBounds()?.contains(homes[i]));
+}
+function focus(i, overview = false) {
+    if (!map || (!overview && isVisible(i))) return false;
+    const h = homes[i];
+    if (overview) {
+        const d = CONFIG.propertyFocusRadiusMetres / 111320;
+        const x = d / Math.cos(h.lat * Math.PI / 180);
+        map.fitBounds({ south: h.lat-d, north: h.lat+d, west: h.lng-x, east: h.lng+x }, {top:40,bottom:40,left:20,right:20});
+    } else {
+        map.panTo({lat:h.lat,lng:h.lng});
+    }
+    return true;
+}
+function select(i) {
+    const overview = Boolean(map && map.getZoom() < CONFIG.tooltipMinZoom);
+    if (!overview && current === i && !$('panel').hidden) { resetTimer(); return; }
+    clearTimeout(timer);
+    $('panel').hidden = true;
+    $('enquiry').hidden = true;
+    // Commit the new selection before changing the map viewport.
+    current = i;
+    expanded = overview ? -1 : i;
+    dock(false);
+    if (overview) focus(i, true);
+    resetTimer();
+    paint();
+}
+function openPanel(i, navigate = false) {
+    clearTimeout(timer);
+    expanded = -1;
+    current = i;
+    $('enquiry').hidden = true;
+    $('panel').hidden = false;
+    dock(true);
+    const moved = navigate && focus(i, Boolean(map && map.getZoom() < CONFIG.tooltipMinZoom));
+    if (moved) google.maps.event.addListenerOnce(map, "idle", () => { if(current===i && !$("panel").hidden) ensureMarkerVisible(); });
+    render('Details');
+    paint();
+    ensureMarkerVisible();
+}
+function render(s) {
+    active = s;
+    const h = homes[current], l = $('layer'), r = room(h), model = MODELS[h.model];
+    $('heading').textContent = h.name;
+    $('rail').innerHTML = sections.map(([n, c]) => `<button role="tab" aria-selected="${n === s}" data-section="${n}" style="--tab-color:${c}">${navIcon(c)}<span>${n}</span></button>`).join('');
+    $('rail').querySelectorAll('button').forEach(b => b.onclick = () => b.dataset.section === "Shortlist" ? showList() : render(b.dataset.section));
+    if (s === 'Details')
+        l.innerHTML = `<p>${h.bhk ? h.bhk + ' BHK apartment' : 'BHK pending'}${h.demo ? ' · Fictional sample' : ''}</p><p><strong class="rent">${money(r)}${h.demo ? '*' : ''}</strong> / single room / month</p>${h.demo ? `<p>${h.booked} booked · ${h.bhk-h.booked} available (demo)</p>` : '<p>Accommodation on request</p>'}<p>Deposit per room: <b>${money(deposit(h))}</b></p><p>Brokerage: <b>${model && r != null ? money(r * model.brokerage) : 'Pending confirmation'}</b></p>${model?.note ? '<small>' + model.note + '</small>' : ''}<small class="note">${h.demo ? '*Sample only. ' : ''}Maintenance may vary. Availability subject to confirmation.</small>`;
+    if (s === 'Distances')
+        l.innerHTML = '<p>No manually verified route distances available.</p>';
+    if (s === 'Location') {
+        l.innerHTML = h.demo ? '<p>Fictional test pin — no actual apartment location.</p>' : `<button id="copy">Copy Google Maps location</button><a class="link" href="${link(h)}" target="_blank" rel="noopener noreferrer">View on Google Maps ↗</a><small id="copyStatus"></small>`;
+        if (!h.demo)
+            $('copy').onclick = async () => { try {
+                await navigator.clipboard.writeText(link(h));
+                $('copyStatus').textContent = 'Copied.';
+            }
+            catch {
+                $('copyStatus').textContent = 'Use the map link.';
+            } };
+    }
+    const interest = $('floatingInterest');
+    interest.textContent = short.has(current) ? '✓ Shortlisted' : 'Interested';
+    interest.classList.toggle('saved', short.has(current));
+    interest.onclick = () => short.has(current) ? showList() : likeHome(current);
+    if (s === 'Details') {
+        const total = document.createElement('small');
+        total.className = 'total-rent';
+        total.textContent = `Total rent (${money(h.total)}${h.demo ? '*' : ''})`;
+        l.append(total);
+    }
+    $('propertyContent').scrollTop = 0;
+    resetTimer();
+}
+// Enquiry state is session-only. No personal data is transmitted or persisted by this POC.
+// Demo only: in-memory ledger, never authoritative or shared across devices.
+const demoLedger = new Map();
+const istDay = () => new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+function dailyState() {
+ const record = demoLedger.get(phone+'|'+istDay()) || {items:new Set(), count:0};
+ const fresh = [...short].filter(i=>!record.items.has(i));
+ const wait = Math.max(0,Math.ceil((CONFIG.submissionCooldownSeconds*1000-(Date.now()-(demoLedger.get(phone+'|last')||0)))/1000));
+ let reason = '';
+ if (!fresh.length) reason='All selected homes have already been submitted today.';
+ else if(record.count>=CONFIG.dailySubmissionLimit || record.items.size+fresh.length>CONFIG.dailyUniquePropertyLimit) reason='Today’s online enquiry limit is reached. Explore more homes or contact us on WhatsApp.';
+ else if(wait) reason=`Please wait ${wait} seconds before submitting another enquiry.`;
+ return {record,fresh,reason};
+}
+let limitTimer;
+
+let pendingHome = -1, demoReference = "", submittedCount = 0;
+function invalidateEnquiry() { consent = false; submitted = false; }
+function addPending() {
+    if (pendingHome >= 0 && !short.has(pendingHome) && short.size < CONFIG.maximumShortlistedProperties) {
+        short.add(pendingHome); pendingHome = -1; invalidateEnquiry();
+    }
+}
+let likeTimer;
+function likeHome(i) {
+    if (i < 0 || short.has(i)) return;
+    if (short.size >= CONFIG.maximumShortlistedProperties) { showList(i); return; }
+    short.add(i); pendingHome = -1; invalidateEnquiry(); paint(); render(active);
+    const toast = $('likeToast'); toast.textContent = 'Added to your shortlist!'; toast.hidden = false;
+    clearTimeout(likeTimer); likeTimer = setTimeout(() => toast.hidden = true, 2000);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        [-45,-15,15,40].forEach((dx,j) => { const heart = document.createElement('span'); heart.className='heart-flight'; heart.textContent='♥'; heart.setAttribute('aria-hidden','true'); heart.style.setProperty('--dx',dx+'px'); heart.style.animationDelay=j*60+'ms'; $('panel').append(heart); setTimeout(()=>heart.remove(),1300); });
+    }
+}
+function showList(i = -1) {
+    clearTimeout(timer);
+    if (i >= 0 && !short.has(i) && short.size >= CONFIG.maximumShortlistedProperties) {
+        clearTimeout(timer); pendingHome = i;
+        $('fullMessage').textContent = `You can shortlist up to ${CONFIG.maximumShortlistedProperties} homes at a time. Remove one to add another.`;
+        $('pendingName').textContent = 'Interested in: ' + homes[i].name;
+        $('fullDialog').showModal(); return;
+    }
+    pendingHome = i; openList();
+}
+function openList() {
+    expanded = -1;
+    $('panel').hidden = true; $('enquiry').hidden = false;
+    dock(true); paint(); renderList(); ensureMarkerVisible();
+}
+function enquiryMessage() {
+    return "Hello Pinku's Home, I am interested in the following accommodation options:\n\n" + [...short].map((i,j) => {
+        const h = homes[i], r = room(h), m = MODELS[h.model];
+        return `${j+1}. ${h.name}${h.demo ? ' (fictional demo)' : ''} — ${h.bhk ? h.bhk+' BHK' : 'BHK pending'}\nRoom rent: ${money(r)}\nDeposit: ${money(deposit(h))}\nBrokerage: ${m && r != null ? money(r*m.brokerage) : 'Pending confirmation'}`;
+    }).join('\n\n') + (valid() ? `\n\nMy WhatsApp number: +91 ${phone}` : "") + "\nPlease share further details.";
+}
+function renderList(preserveScroll = false) {
+    clearInterval(limitTimer);
+    const l = $('listLayer');
+    const previousScroll = preserveScroll ? l.scrollTop : 0;
+    if (submitted && pendingHome >= 0 && !short.has(pendingHome)) submitted = false;
+    if (submitted) {
+        l.innerHTML = `<div id="successView" role="status"><span style="font-size:32px;color:var(--teal)" aria-hidden="true">✓</span><h2>You're one step closer to home!</h2><strong>Thank you for choosing Pinku's Home.</strong><p>Demo enquiry completed successfully. In the live service, our team will help you find your new home and flatmates.</p><small>Demo reference: ${demoReference} · ${submittedCount} new property interests recorded in this demo</small><small>No enquiry was transmitted or saved to a server.</small><button id="successExplore" class="primary">Explore more homes</button><button id="successChat" class="wa">Chat with us on WhatsApp ↗</button><button id="reviewShortlist">Review shortlist</button></div>`;
+        $('successExplore').onclick = dismiss;
+        $('successChat').onclick = openWhatsApp;
+        $('reviewShortlist').onclick = () => { submitted = false; consent = false; renderList(); };
+        l.scrollTop = 0;
+        return;
+    }
+    l.innerHTML = `
+    <strong>My shortlist (${short.size}/${CONFIG.maximumShortlistedProperties})</strong>
+    ${[...short].map(i=>`<div class="listrow"><button class="jump" data-i="${i}">${homes[i].name} · ${room(homes[i]) == null ? "Rent on request" : money(room(homes[i]))+"/room"}</button><button class="remove" data-i="${i}" aria-label="Remove ${homes[i].name}">×</button></div>`).join('') || '<small>No properties shortlisted.</small>'}
+    ${pendingHome>=0&&!short.has(pendingHome)?`<small>${short.size>=CONFIG.maximumShortlistedProperties?'Shortlist full. Remove a home, then add the selected property.':'Selected property not shortlisted.'}</small>${short.size<CONFIG.maximumShortlistedProperties?`<button id="addPending">Add ${homes[pendingHome].name}</button>`:""}`:''}
+    <button id="explore" type="button">Explore more homes</button>
+    <strong>Interested in knowing more?</strong>
+    <label for="phone">WhatsApp number (+91)</label><div class="phone-row"><input id="phone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit number"></div>
+    <label class="consent"><input id="consent" type="checkbox" ${consent?'checked':''}>I agree to receive a callback or WhatsApp message on the number provided regarding my accommodation enquiry.</label>
+    <div class="submit-actions"><button id="submit" class="primary">${submitted?'Submitted (demo)':'Submit enquiry'}</button><button id="whatsapp" class="wa">WhatsApp ↗</button></div><small id="enquiryStatus">${submitted?'Demo only — no enquiry transmitted.':'Prototype only. Use a fictional test number; WhatsApp is simulated.'}</small>`;
+    $('phone').value = phone;
+
+    const update = () => {
+        const ready = valid(), state = dailyState();
+        $('submit').disabled = !ready || !short.size || !consent || submitted || !!state.reason;
+        $('submit').textContent = ready && state.fresh.length ? `Submit ${state.fresh.length} new interest${state.fresh.length===1?'':'s'}` : 'Submit enquiry';
+        $('enquiryStatus').textContent = ready && short.size ? (state.reason || `${short.size-state.fresh.length} already submitted today; ${state.fresh.length} new. ${state.record.count}/${CONFIG.dailySubmissionLimit} submissions used today. Demo only.`) : 'Prototype only. Use a fictional test number; WhatsApp is simulated.';
+        l.querySelectorAll('.jump').forEach(b=>{const i=+b.dataset.i; const h=homes[i]; b.textContent=h.name+' · '+(room(h)==null?'Rent on request':money(room(h))+'/room')+(ready&&state.record.items.has(i)?' · Already submitted today':'');});
+        $('whatsapp').disabled = !short.size;
+    };
+    $('phone').oninput = () => { phone = $('phone').value.replace(/\D/g,'').slice(0,10); $('phone').value=phone; invalidateEnquiry(); $('consent').checked=false; update(); };
+    l.querySelectorAll('.jump').forEach(b=>b.onclick=()=>openPanel(+b.dataset.i,true));
+    l.querySelectorAll('.remove').forEach(b=>b.onclick=()=>{short.delete(+b.dataset.i); if(pendingHome===+b.dataset.i) pendingHome=-1; invalidateEnquiry(); paint(); renderList(true);});
+    if ($('addPending')) $('addPending').onclick=()=>{addPending();paint();renderList(true);};
+    $('consent').onchange=()=>{consent=$('consent').checked;update();};
+    $('submit').onclick=()=>{const state=dailyState(); if(!valid()||!short.size||!consent||submitted||state.reason)return; state.fresh.forEach(i=>state.record.items.add(i)); state.record.count++; demoLedger.set(phone+'|'+istDay(),state.record); demoLedger.set(phone+'|last',Date.now()); submitted=true; submittedCount=state.fresh.length; demoReference='DEMO-'+Date.now().toString(36).toUpperCase(); renderList();};
+    $('whatsapp').onclick=openWhatsApp;
+    $('explore').onclick=dismiss;
+    update();
+    l.scrollTop = previousScroll;
+    limitTimer=setInterval(()=>{if($('enquiry').hidden||!$('submit')){clearInterval(limitTimer);return;} update();},1000);
+}
+function openWhatsApp() { alert('Test only: WhatsApp message not sent.'); }
+$('manageFull').onclick = () => { $('fullDialog').close(); openList(); };
+$('keepExploring').onclick = () => { $('fullDialog').close(); pendingHome=-1; dismiss(); };
+$('fullDialog').addEventListener('cancel', () => { pendingHome=-1; resetTimer(); });
+$('close').onclick = dismiss;
+$('headerShortlist').onclick = () => $('enquiry').hidden ? showList() : dismiss();
+$('panel').addEventListener('pointerdown', resetTimer);
+$('panel').addEventListener('keydown', resetTimer);
+function setupMarkers(AdvancedMarkerElement) { homes.forEach((h, i) => { const el = document.createElement('div'); let m; if (map)
+    m = new AdvancedMarkerElement({ map, position: h, content: el, title: h.name, anchorLeft: '-5%', anchorTop: '-95%' });
+else {
+    el.style.position = 'absolute';
+    el.style.left = (12 + i % 3 * 31) + '%';
+    el.style.top = (25 + Math.floor(i / 3) * 32) + '%';
+    $('map').append(el);
+} if (map) google.maps.OverlayView.preventMapHitsAndGesturesFrom(el);
+markers.push({ el, m }); }); paint(); $('setup').hidden = true; $('overview').hidden = false; $('dock').hidden = false; $('demoFlag').hidden = false; }
+$('preview').onclick = () => { if (loading || markers.length)
+    return; preview = true; setupMarkers(); };
+$('overview').onclick = () => { dismiss(); if (map) {
+    map.setCenter(center);
+    map.setZoom(CONFIG.initialMapZoom);
+} };
+window.gm_authFailure = () => { $('setup').hidden = false; $('status').textContent = 'Authentication failed. Check billing and key restrictions.'; };
+window.initMap = async () => { try {
+    const { Map } = await google.maps.importLibrary('maps'), { AdvancedMarkerElement } = await google.maps.importLibrary('marker');
+    map = new Map($('map'), { center, zoom: CONFIG.initialMapZoom, mapId: 'DEMO_MAP_ID', mapTypeControl: false, streetViewControl: false, fullscreenControl: false, gestureHandling: 'greedy', zoomControl: true, zoomControlOptions: {position: google.maps.ControlPosition.LEFT_CENTER}, clickableIcons: false });
+    projectionOverlay = new google.maps.OverlayView();
+    projectionOverlay.onAdd = () => {};
+    projectionOverlay.draw = () => {};
+    projectionOverlay.onRemove = () => {};
+    projectionOverlay.setMap(map);
+    setupMarkers(AdvancedMarkerElement);
+    map.addListener('zoom_changed', () => {
+        markers.forEach(({el}, i) => {
+            const label = el.querySelector('.pin-label');
+            if (label) label.hidden = current === i || map.getZoom() < CONFIG.markerLabelMinZoom;
+        });
+    });
+    // Capture the origin before a marker click can rebuild its DOM.
+    $('map').addEventListener('pointerdown', event => {
+        propertyGesture = event.composedPath().some(node => node instanceof Element && node.matches('.pin, .bubble'));
+    }, true);
+    map.addListener('dragstart', () => { ++visibilityRequest; propertyGesture = false; });
+    map.addListener('idle', () => {
+        if (current < 0 || !$('enquiry').hidden) return;
+        // A selected marker may be off-centre; only visibility matters.
+        if (!isVisible(current) || (expanded >= 0 && map.getZoom() < CONFIG.tooltipMinZoom)) dismiss();
+    });
+    map.addListener('click', event => {
+        const origin = event?.domEvent;
+        const fromProperty = origin?.composedPath?.().some(node => node instanceof Element && node.matches('.pin, .bubble, .pin-button, .more'));
+        if (propertyGesture || fromProperty) return;
+        if (current >= 0 || !$('enquiry').hidden) dismiss();
+    });
+}
+catch (e) {
+    $('status').textContent = 'Map initialization failed: ' + e.message;
+} };
+$('setup').onsubmit = e => { e.preventDefault(); if (loading)
+    return; if (location.protocol === 'file:') {
+    $('status').textContent = 'Open the hosted HTTPS page, not file://.';
+    return;
+} loading = true; $('preview').disabled = true; $('status').textContent = 'Loading Google Maps…'; const s = document.createElement('script'); s.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent($('key').value.trim()) + '&callback=initMap&v=weekly&loading=async'; s.async = true; s.onerror = () => { $('status').textContent = 'Unable to load map. Reload to retry.'; }; document.head.append(s); $('key').value = ''; };
+
+  </script>
+ </body>
+</html>
