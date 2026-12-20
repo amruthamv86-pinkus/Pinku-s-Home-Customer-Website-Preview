@@ -354,27 +354,86 @@ function reveal(force=false,navigation=false){
 $('recenter').onclick=()=>{
  dismissTip();selectPin(current);repaint();reveal(true);
 };
-function scale(f,a=innerWidth/2,b=innerHeight/2){if(!tip.hidden)show("mapTab");if(googleMap){googleMap.zoomTo(Math.max(10,Math.min(20,googleMap.getZoom()+(f>1?1:-1))));return}
- const z=Math.max(.65,Math.min(3,zoom*f));x=a+(x-a)*z/zoom;y=b+(y-b)*z/zoom;zoom=z;draw();reveal()}
-$('plus').onclick=()=>scale(1.25);$('minus').onclick=()=>scale(.8);
+function syncZoom(){
+ const z=googleMap?googleMap.getZoom():zoom;
+ $('minus').disabled=z<=(googleMap?8:.300001);
+ $('plus').disabled=!googleMap&&z>=3;
+}
+function scale(f,a=innerWidth/2,b=innerHeight/2,dx=0,dy=0){
+ if(!tip.hidden)show('mapTab');
+ if(googleMap){
+   if(selected)googleMap.onceIdle(()=>reveal(true));
+   googleMap.zoomTo(Math.max(8,googleMap.getZoom()+(f>1?1:-1)));
+   return;
+ }
+ const z=Math.max(.30,Math.min(3,zoom*f));
+ x=a+(x-a)*z/zoom+dx;y=b+(y-b)*z/zoom+dy;zoom=z;draw();
+}
+function zoomButton(f){
+ scale(f);
+ if(!googleMap&&selected)reveal(true);
+}
+$('plus').onclick=()=>zoomButton(1.25);$('minus').onclick=()=>zoomButton(.8);
 scene.onwheel=e=>{e.preventDefault();scale(e.deltaY>0?.85:1.18,e.clientX,e.clientY)};
-scene.onpointerdown=e=>{if(e.target!==canvas||drag)return;scene.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,x,y,e.pointerId,false]};
-scene.onpointermove=e=>{if(!drag||e.pointerId!==drag[4])return;const dx=e.clientX-drag[0],dy=e.clientY-drag[1];if(Math.hypot(dx,dy)>5){drag[5]=true;if(!tip.hidden)show("mapTab")}if(drag[5]){x=Math.min(innerWidth+200,Math.max(-200,drag[2]+dx));y=Math.min(innerHeight+200,Math.max(-200,drag[3]+dy));draw()}};
-scene.onpointerup=e=>{if(drag&&drag[4]===e.pointerId){if(!drag[5])show('mapTab');drag=null}};scene.onpointercancel=()=>drag=null;
+const pointers=new Map();
+function pair(){
+ const [a,b]=pointers.values();
+ return [(a.x+b.x)/2,(a.y+b.y)/2,Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))];
+}
+scene.onpointerdown=e=>{
+ if(e.target!==canvas||pointers.size>=2)return;
+ scene.setPointerCapture(e.pointerId);
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ drag=pointers.size===2;
+};
+scene.onpointermove=e=>{
+ const p=pointers.get(e.pointerId);if(!p)return;
+ const dx=e.clientX-p.x,dy=e.clientY-p.y;
+ if(!drag&&Math.hypot(dx,dy)<4)return;
+ const prev=pointers.size===2?pair():null;
+ drag=true;p.x=e.clientX;p.y=e.clientY;
+ if(prev){const next=pair();scale(next[2]/prev[2],prev[0],prev[1],next[0]-prev[0],next[1]-prev[1]);return}
+ if(!tip.hidden)show('mapTab');
+ x=Math.min(innerWidth+200,Math.max(-200,x+dx));y=Math.min(innerHeight+200,Math.max(-200,y+dy));draw();
+};
+scene.onpointerup=scene.onpointercancel=scene.onlostpointercapture=e=>{
+ if(!pointers.delete(e.pointerId))return;
+ if(!pointers.size){if(!drag&&e.type==='pointerup')show('mapTab');drag=null}
+};
+function mode(id,label){
+ document.documentElement.setAttribute('data-provider',id);
+ $('mapMode').textContent=label;
+}
+function sample(){
+ $('mapProblem').hidden=true;
+ $('real').hidden=true;scene.hidden=false;googleMap=null;
+ mode('sample','Sample map · Demo homes');reset();Activity.map('Sample map ready');
+}
+function blocked(reason){
+ scene.hidden=true;$('real').hidden=true;googleMap=null;
+ mode('blocked','Live map unavailable');
+ $('mapReason').textContent=reason;$('mapProblem').hidden=false;
+ Activity.map('Google map failed');
+}
+$('demoChoice').onclick=sample;
+$('retryMap').onclick=()=>location.reload();
 // Background choice is controlled by the operator only.
 async function connectMap(key){
  let failed=false;
  function fail(){
    if(failed)return;
-   Activity.map('Google map failed');
-   failed=true;googleMap=null;$('real').hidden=true;scene.hidden=false;
-   $('screenStatus').textContent='Google Maps unavailable · Sample map';
-   draw();
+   failed=true;
+   blocked('The map could not be verified. Check the connection, allowed website, Maps JavaScript API and billing.');
  }
  try{
    $('real').hidden=false;
    const m=await PinkusMapProvider.create($('real'),{key,center:geo[current],zoom:settings.initialMapZoom,onAuthFailure:fail});
    if(failed)return;
+   let watchdog;
+   try{
+     const ok=await Promise.race([m.tilesReady,new Promise(resolve=>{watchdog=setTimeout(()=>resolve(false),18000)})]);
+     if(!ok||failed)return fail();
+   }finally{clearTimeout(watchdog)}
    googleMap=m;
    homes.forEach((h,i)=>{
      const pin=marker(i);
@@ -383,18 +442,24 @@ async function connectMap(key){
    });
    m.onBackgroundClick(()=>show('mapTab'));
    m.onDragStart(()=>{if(!tip.hidden)show('mapTab')});
-   m.onZoom(()=>{if(!tip.hidden)show('mapTab')});
+   m.onZoom(()=>{syncZoom();if(!tip.hidden)show('mapTab')});
    m.onIdle(placeTip);
    if(selected)paintShade();
    scene.hidden=true;
    repaint();
-   m.onceIdle(()=>{if(!failed){Activity.map('Google map ready');reveal()}});
+   mode('google','Google Maps · Demo homes');
+   Activity.map('Google map ready');syncZoom();reveal();
  }catch{fail()}
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!Gallery.active()&&!document.querySelector('dialog[open]')){if(!restore.hidden)restore.onclick();else if(!$('contact').hidden)$('cancelContact').click();else if(!extra.hidden)details(false);else show('mapTab')}});
 window.addEventListener('resize',()=>{if(Gallery.active())return;if(!googleMap)draw();if(!tip.hidden)placeTip();else reveal()});show('mapTab');reset();
-Activity.map("Sample map ready");
-if(settings.mapsBrowserKey && location.protocol!=='file:')connectMap(settings.mapsBrowserKey);
+if(location.protocol==='file:')sample();
+else{
+ scene.hidden=true;
+ const key=(settings.mapsBrowserKey||'').trim();
+ if(!key)blocked('The website is missing its Google Maps browser key. The sample map is available for testing only.');
+ else connectMap(key);
+}
 
 $('manage').onclick=()=>{pendingIndex=current;$('full').close();show('list')};
 $('keep').onclick=()=>$('full').close();

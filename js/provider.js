@@ -62,10 +62,11 @@
       zoom: options.zoom,
       mapId: options.mapId || 'DEMO_MAP_ID',
       mapTypeControl: false, streetViewControl: false, fullscreenControl: false,
-      gestureHandling: 'greedy', zoomControl: false, mapTypeId: "roadmap", cameraControl: false,
+      gestureHandling: 'greedy', minZoom: 8, zoomControl: false, mapTypeId: "roadmap", cameraControl: false,
       zoomControlOptions: { position: maps.ControlPosition.LEFT_CENTER },
       clickableIcons: false
     });
+    const tilesReady=new Promise(resolve=>maps.event.addListenerOnce(map,'tilesloaded',()=>resolve(true)));
     const projectionView = new maps.OverlayView();
     projectionView.onAdd = projectionView.draw = projectionView.onRemove = () => {};
     projectionView.setMap(map);
@@ -78,6 +79,7 @@
     }
 
     return Object.freeze({
+      tilesReady,
       getZoom: () => map.getZoom(),
       zoomTo: level => map.setZoom(level),
       radius(position, metres, opacity=1) {

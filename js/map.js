@@ -1,14 +1,15 @@
 function draw(){
+ syncZoom();
  const w=innerWidth,h=innerHeight,d=Math.min(devicePixelRatio||1,2);
  if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}
  ctx.setTransform(d,0,0,d,0,0);ctx.fillStyle='#edf0f4';ctx.fillRect(0,0,w,h);
  ctx.save();ctx.translate(x,y);ctx.scale(zoom,zoom);
  const line=(path,color,width)=>{ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineJoin='round';ctx.stroke(new Path2D(path))};
  let seed=839;function rand(){seed=seed*16807%2147483647;return seed/2147483647}
- for(let i=-9;i<10;i++)for(let j=-9;j<10;j++){
+ for(let i=Math.floor(-x/(240*zoom));i<=Math.ceil((w-x)/(240*zoom));i++)for(let j=Math.floor(-y/(205*zoom));j<=Math.ceil((h-y)/(205*zoom));j++){
  const angle=Math.sin(i*57+j*8)*.31;
  if((i+1)*240*zoom+x<0||i*240*zoom+x>w||(j+1)*205*zoom+y<0||j*205*zoom+y>h)continue;
- seed=(i+12)*319+(j+12)*433;
+ seed=Math.abs((i+12)*319+(j+12)*433)||1;
  ctx.save();ctx.translate(i*240,j*205);ctx.beginPath();ctx.rect(0,0,240,205);ctx.clip();ctx.rotate(angle);
  for(let a=-120;a<380;a+=48)for(let b=-120;b<380;b+=32){
  ctx.fillStyle=rand()<.064?'#cbe7d1':'#ffffff';ctx.fillRect(a,b,47,31);
