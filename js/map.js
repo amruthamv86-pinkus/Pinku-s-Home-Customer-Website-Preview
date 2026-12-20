@@ -26,5 +26,7 @@ function draw(){
  for(const [t,a,b] of [['HOODI',-212,-155],['WHITEFIELD',40,82],['BROOKEFIELD',-160,234],['KADUGODI',224,-220],['ITPL',22,-153],['NALLURHALLI',290,27],['MAHADEVAPURA',-490,-12],['VARTHUR',54,360],['THUBARAHALLI',-355,343],['CHANNASANDRA',473,-127]])label(t,a,b,13,'#64758d');
  label('Whitefield Main Rd',36,-28,11,'#8a7049',-.05);label('ITPL Main Rd',-271,-73,11,'#8a7049');label('Purple Line',95,-105,11,'#7540a8',-.32);
  for(const [a,b] of [[-194,-98],[35,-84],[160,-127],[-452,-161]]){ctx.fillStyle='#8451b3';ctx.beginPath();ctx.arc(x+a*zoom,y+b*zoom,10,0,7);ctx.fill();ctx.fillStyle='white';ctx.font='bold 11px sans-serif';ctx.fillText('M',x+a*zoom-4.5,y+b*zoom+4)}
+ // Demo grid: a vertical pixel at unit zoom represents 0.000073 degrees latitude.
+ if(selected)paintShade();
  pins.forEach((el,i)=>{el.style.left=x+homes[i][2]*zoom+'px';el.style.top=y+homes[i][3]*zoom+'px'})
 }

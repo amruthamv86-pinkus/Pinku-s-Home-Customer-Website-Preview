@@ -9,10 +9,11 @@
 <link rel="stylesheet" href="css/enquiry.css">
 </head>
 <body>
-<div id="scene" aria-label="Illustrative Whitefield map"><canvas aria-hidden="true"></canvas></div>
+<div id="scene" aria-label="Illustrative Whitefield map"><canvas aria-hidden="true"></canvas><div id="radiusShade" aria-hidden="true" hidden></div></div>
 <div id="real" hidden></div>
 <div class="tools">
-<button id="layers" aria-label="Map options" title="Map options"><svg viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg></button>
+<button id="mapScreen" hidden aria-label="Close fullscreen" title="Close fullscreen"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+<button id="recenter" title="Return to selected home" aria-label="Return to selected home"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2"/><path d="M12 1v4m11 7h-4m-7 11v-4M1 12h4"/></svg></button>
 <button id="plus" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
 <button id="minus" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
 </div>
@@ -32,7 +33,7 @@
 </header>
 <output aria-live="polite"></output>
 <section id="property" class="glass info">
-<div id="propertyBody"><h1 id="apartmentName"></h1>
+<div id="propertyBody"><div id="titleRow"><h1 id="apartmentName"></h1><button type="button" id="addHome" aria-pressed="false" aria-label="Add to shortlist">Add</button></div>
 <p class="area"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5.5-8 12-8 12S4 15.5 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>Whitefield, Bengaluru</p>
 <div class="row"><div class="rent"><strong></strong> / room / month</div>
 <button type="button" id="more" aria-controls="extra" aria-expanded="false" aria-label="Show room details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5.5 5H19v13.5"/></svg></button></div>
@@ -43,13 +44,14 @@
 <button id="galleryButton" aria-controls="thumbnails" aria-pressed="false">Gallery</button>
 <button aria-controls="where" aria-pressed="false">Location</button>
 </div>
-<div id="sectionBody"><div id="costs"><dl id="figures"></dl><small id="terms"></small></div>
+<div id="sectionBody"><div id="costs"><dl id="figures"></dl><button type="button" id="detailChat" aria-haspopup="dialog">WhatsApp<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.4-5A9.6 9.6 0 1 1 8 19.7Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="currentColor" stroke="none" d="M8 6.8q1-.5 1.5.5l1 2.3q.2.5-.4 1.1l-.7.8q1.1 2.2 3.7 3.1l1.1-1.4q.3-.4.9-.1l2.4 1.2q.5.3.1 1.4c-.6 1.8-2.7 2-4.6 1.3-3-1.1-6.4-4.4-6.5-7.2Q6.4 8 8 6.8Z"/></svg></button><small id="terms"></small></div>
 <div id="travel" hidden>Distances to metro stations and workplaces haven’t been verified for this home yet.</div>
 <div id="thumbnails" hidden role="group" aria-label="Apartment photos"></div>
 <div id="where" hidden><div id="mapAddress"></div><button id="locateHome">View on sample map ↗</button></div></div></div>
 </div>
 </section>
-<section id="saved" class="glass info" hidden><div id="listBody"><h2>My shortlist <span id="total"></span></h2><div id="items"></div><button id="explore">Explore map ↗</button><div id="actions" hidden><button id="enquire">Enquire</button><a id="chat" target="_blank" rel="noopener noreferrer">WhatsApp</a></div></div></section>
+<section id="saved" class="glass info" hidden><div id="listBody"><h2>My shortlist <span id="total"></span></h2>
+<div id="shortlistBody"><div id="items"></div><button id="explore">Explore map ↗</button><div id="actions" hidden><button id="enquire">Enquire</button><button type="button" id="chat" aria-haspopup="dialog">WhatsApp<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.4-5A9.6 9.6 0 1 1 8 19.7Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="currentColor" stroke="none" d="M8 6.8q1-.5 1.5.5l1 2.3q.2.5-.4 1.1l-.7.8q1.1 2.2 3.7 3.1l1.1-1.4q.3-.4.9-.1l2.4 1.2q.5.3.1 1.4c-.6 1.8-2.7 2-4.6 1.3-3-1.1-6.4-4.4-6.5-7.2Q6.4 8 8 6.8Z"/></svg></button></div></div></div></section>
 <section id="contact" class="glass info" hidden>
 <form id="request">
 <h2>Request a callback</h2>
@@ -70,9 +72,9 @@
 <button class="glass" id="home"><svg viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v11H3zM9 21v-7h6v7"/></svg>Home</button>
 <button class="glass" id="mapTab"><svg viewBox="0 0 24 24"><path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15m6-12v15"/></svg>Map</button>
 <button class="glass" id="list"><svg viewBox="0 0 24 24"><path d="M12 21 3.6 12.7C-2.3 6.4 6.1-.7 12 5.9 17.9-.7 26.3 6.4 20.4 12.7Z"/></svg><span id="count">Shortlist</span></button>
-<span id="signature">Pinku’s Home</span>
+<span id="signature" title="TEST ONLY · Fictional sample homes">Pinku’s Home</span>
 </nav>
-<dialog id="options"><form id="mapsForm"><h2>Map background</h2><p>The offline map is illustrative. TEST ONLY · Fictional sample map and offers. Enquiries are simulated.</p><p id="hint">For Google Maps, serve this preview on an authorised website or localhost and use a restricted Maps JavaScript API test key.</p><input type="password" id="key" aria-label="Google Maps browser key" placeholder="Browser test key" autocomplete="off" required><div><button id="load">Load Google Maps</button><button class="cancel" type="button" id="close">Close</button></div><p id="status" role="status"></p></form></dialog>
+<div id="screenStatus" role="status"></div>
 
 <section id="welcome" aria-label="Welcome to Pinku’s Home">
 <div class="leaf west"><div class="drawing"><img alt="Pinku asleep on the sofa beside a spinning fan" src="assets/room.svg"></div></div>
@@ -82,17 +84,27 @@
 
 <div id="viewer" hidden role="dialog" aria-modal="true" aria-labelledby="photoTitle">
  <div class="photoBar"><div><b id="photoTitle"></b><div id="position" aria-live="polite"></div></div>
- <button id="closePhoto" aria-label="Close gallery">×</button></div>
+ <button id="closePhoto" aria-label="Close gallery"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
  <div id="stage"><p id="photoError" role="status"></p></div>
  <button id="prevPhoto" aria-label="Previous photo">‹</button>
  <button id="nextPhoto" aria-label="Next photo">›</button>
  <div id="photoCaption"></div>
 </div>
 
+<dialog id="waReview" aria-labelledby="waTitle">
+<h2 id="waTitle">WhatsApp enquiry</h2>
+<p id="waCount"></p>
+<textarea readonly id="waText" aria-label="Current enquiry"></textarea>
+<p id="waHint" role="status">If WhatsApp still has a draft, copy this message and replace the old text before sending.</p>
+<a id="waOpen" target="_blank" rel="noopener noreferrer">Open WhatsApp ↗</a>
+<footer><button id="waCopy">Copy message</button><button id="waCancel">Cancel</button></footer>
+</dialog>
 <dialog id="full"><h2>Shortlist full</h2><p>Remove a home to make room for this one.</p><button id="manage">Manage shortlist</button><button class="cancel" id="keep">Keep exploring</button></dialog>
 <script defer src="settings.js"></script>
+<script defer src="js/activity.js"></script>
 <script defer src="catalog.js"></script>
 <script defer src="js/provider.js"></script>
+<script defer src="js/screen.js"></script>
 <script defer src="js/intro.js"></script>
 <script defer src="js/gallery.js"></script>
 <script defer src="js/enquiry.js"></script>

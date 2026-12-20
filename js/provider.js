@@ -54,7 +54,7 @@
   async function createGoogleAdapter(container, options) {
     await loadSdk(options.key, options.onAuthFailure);
     const maps = global.google.maps;
-    const { Map: GoogleMap } = await maps.importLibrary('maps');
+    const { Map: GoogleMap, Circle } = await maps.importLibrary('maps');
     const { AdvancedMarkerElement } = await maps.importLibrary('marker');
     if (authenticationError) throw authenticationError;
     const map = new GoogleMap(container, {
@@ -62,7 +62,7 @@
       zoom: options.zoom,
       mapId: options.mapId || 'DEMO_MAP_ID',
       mapTypeControl: false, streetViewControl: false, fullscreenControl: false,
-      gestureHandling: 'greedy', zoomControl: true,
+      gestureHandling: 'greedy', zoomControl: false, mapTypeId: "roadmap", cameraControl: false,
       zoomControlOptions: { position: maps.ControlPosition.LEFT_CENTER },
       clickableIcons: false
     });
@@ -70,6 +70,7 @@
     projectionView.onAdd = projectionView.draw = projectionView.onRemove = () => {};
     projectionView.setMap(map);
 
+    let ring;
     function project(position) {
       const projection = projectionView.getProjection();
       if (!projection) return null;
@@ -78,6 +79,16 @@
 
     return Object.freeze({
       getZoom: () => map.getZoom(),
+      zoomTo: level => map.setZoom(level),
+      radius(position, metres, opacity=1) {
+        const center = coordinates(position);
+        if (!ring) ring = new Circle({
+          map, center, radius: metres, clickable: false, draggable: false,
+          fillColor: '#225379', fillOpacity: 0.095*opacity, strokeColor: '#316284',
+          strokeOpacity: 0.53*opacity, strokeWeight: 1.5
+        });
+        else { ring.setOptions({center,radius:metres,fillOpacity:.095*opacity,strokeOpacity:.53*opacity}); }
+      },
       contains: position => Boolean(map.getBounds()?.contains(coordinates(position))),
       project,
       panBy: (x, y) => map.panBy(x, y),

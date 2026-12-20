@@ -12,14 +12,56 @@ window.Enquiry = (() => {
   function render(list) {
     items = list;
     el('actions').hidden = !items.length;
-    if (!list.length) { el('chat').removeAttribute('href'); return; }
+  }
+  function message(list){
     const lines = list.map((o,i) => [
       (i+1)+'. '+o.name+' · '+o.area+' · '+o.bhk+' BHK',
       'Room rent '+money(o.rent)+' · Deposit '+money(o.deposit)+' · Brokerage '+money(o.brokerage)
     ].join('\n'));
-    const text = ['PREVIEW ONLY · Sample properties','Hello Pinku’s Home, please share details about these homes.',...lines].join('\n\n');
-    el('chat').href = 'https://wa.me/'+window.PINKUS_SETTINGS.adminWhatsApp+'?text='+encodeURIComponent(text);
+    return ['PREVIEW ONLY · Sample properties','Hello Pinku’s Home, please share details about '+(list.length===1?'this home.':'these homes.'),...lines].join('\n\n');
   }
+  const review=el('waReview'),field=el('waText'),open=el('waOpen'),hint=el('waHint');
+  const base='https://wa.me/'+window.PINKUS_SETTINGS.adminWhatsApp;
+  const initialHint=hint.textContent;
+  let generation=0;
+  function prepare(getList){
+    const list=getList();
+    if(!list.length)return;
+    const version=++generation;
+    const body=message(list);
+    field.value=body;
+    el('waCount').textContent=list.length===1?'1 home · '+list[0].name:list.length+' homes selected';
+    hint.textContent=initialHint;
+    open.href=base+'?text='+encodeURIComponent(body);
+    open.textContent='Open WhatsApp ↗';
+    el('waCopy').onclick=async()=>{
+      try{
+        await navigator.clipboard.writeText(body);
+        if(version!==generation||!review.open)return;
+        open.href=base;
+        open.textContent='Open chat to paste ↗';
+        hint.textContent='Copied. Select any old draft in WhatsApp and paste over it. The chat will open without adding text.';
+      }catch{
+        if(version!==generation||!review.open)return;
+        field.focus();field.select();
+        hint.textContent='Copy the selected message manually, then paste it over any previous draft.';
+        open.href=base;
+        open.textContent='Open chat to paste ↗';
+      }
+    };
+    open.onclick=e=>{
+      const latest=getList();
+      if(!latest.length||message(latest)!==body){
+        e.preventDefault();review.close();prepare(getList);return;
+      }
+      Activity.record('WhatsApp clicked',latest);
+      review.close();
+    };
+    review.showModal();
+    field.scrollTop=0;
+  }
+  el('waCancel').onclick=()=>review.close();
+  el('chat').onclick=()=>prepare(()=>[...saved].map(i=>offers[i]));
 
   function edit(show) {
     el('phoneFields').hidden = !show;
@@ -61,6 +103,7 @@ window.Enquiry = (() => {
     else if (today.length>=policy.submissionsPerDay) result.textContent='Daily test limit reached. Please try again tomorrow.';
     else if (last && Date.now()-last.time<policy.cooldownSeconds*1000) result.textContent='Please wait one minute between enquiries.';
     else {
+      Activity.record('Test enquiry submitted',items.filter(o=>ids.includes(o.id)));
       approvedNumber = number;
       history.push({number,ids,date:day(),time:Date.now()});
       result.textContent='Test enquiry complete for '+ids.length+' new '+(ids.length===1?'home':'homes')+'. No message was sent.';
@@ -70,5 +113,8 @@ window.Enquiry = (() => {
       el('cancelContact').focus();
     }
   };
-  return {render};
+  function detail(o){
+    el('detailChat').onclick=()=>prepare(()=>[o]);
+  }
+  return {render,detail};
 })();
