@@ -1,22 +1,23 @@
-#actions{display:flex;gap:8px;margin-top:8px}
-#actions>*{flex:1;min-height:42px;display:grid;place-items:center;border-radius:24px;text-decoration:none;background:white;color:#152132;font-weight:bold}
-#actions #chat,#detailChat{display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px;text-shadow:none}
-#detailChat{margin-top:10px;background:#ffffffed;color:#152132;min-height:42px;border-radius:24px;text-decoration:none;font-weight:700}
-#chat svg,#detailChat svg{width:21px;height:21px;color:#08794a;flex:none}
+.homeActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:none}
+#costs .homeActions{margin-top:10px}
+.homeActions button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:44px;padding:6px 4px;border-radius:24px;font-size:14px;font-weight:700;line-height:1.2;color:#152132;text-shadow:none;background:white}
+.homeActions .enquiryAction{background:#ffdf24}
+.homeActions svg{width:21px;height:21px;color:#08794a;flex:none}
+#request button,#waReview button,#waReview a,#full button,#explore,#locateHome{font-size:14px;min-height:44px;font-weight:700}
 #waReview{background:linear-gradient(155deg,#e5f5fffa,#fffffffa);color:#172636;box-shadow:0 16px 60px #10223436}
 #waReview h2{font-size:21px}
 #waReview p{font-size:14px;line-height:1.35;color:#354758}
 #waReview textarea{display:block;width:100%;resize:none;height:min(32dvh,245px);font:15px/1.4 Nunito,system-ui;color:#182634;background:#ffffffc9;border:1px solid #c7dce9;padding:12px;border-radius:14px}
-#waReview a,#waReview button{display:flex;align-items:center;justify-content:center;color:#142636;text-decoration:none;font-weight:700;font-size:15px;border-radius:30px;min-height:44px}
+#waReview a,#waReview button{display:flex;align-items:center;justify-content:center;color:#142636;text-decoration:none;font-weight:700;font-size:14px;border-radius:30px;min-height:44px}
 #waReview a{background:#ffdf24}
 #waReview footer{display:flex;gap:8px;margin-top:9px}
 #waReview button{background:#e0eff8;flex:1}
-#actions #enquire{background:#ffdf24}
+
 #waReview,#full{max-height:85dvh;overflow:auto;border-radius:24px;padding:20px;border:1px solid white;width:min(92vw,420px)}
 #contact label{display:block;margin:12px 0;line-height:1.35}
 #contact #mobile{display:block;width:100%;font:inherit;padding:10px 14px;border:1px solid #768899;border-radius:12px;margin-top:6px}
 #contact #agree{width:18px;height:18px;vertical-align:middle}
-#contact button{border-radius:24px;color:#172333;background:#edf4fc;min-height:40px;font-weight:700}
+#contact button{border-radius:24px;color:#172333;background:#edf4fc;min-height:44px;font-weight:700}
 #contact p{margin:6px 0;font-size:14px}
 #contact button,#full button{margin-top:8px;width:100%}
 #contact #send{background:#ffdf24;color:#121827}
@@ -25,3 +26,25 @@
 #items>button{background:#fff;color:#182231;padding:6px 12px;font-weight:700}
 #contact #phoneFields{display:block}
 #contact #agree{margin:0 6px 0 0;padding:0}
+
+@media(max-width:719px){
+ body{--bar:56px;--bottom:calc(4px + env(safe-area-inset-bottom,0px));--dock-gap:8px}
+ nav.glass{width:92vw}
+ nav button.glass{font-size:12px}
+ nav button.glass[aria-pressed=true]{color:#142636;text-shadow:none}
+ nav svg{font-size:20px}
+ #signature{display:none}
+ .tools button,#mapScreen,#viewer #closePhoto{width:44px;height:44px}
+ #apartmentName,#saved h2{font-size:20px;letter-spacing:-.02em}
+ .rent strong{font-size:22px}
+ .area,.rent,#extra,#items .savedHome,#total,#saved p{font-size:14px}
+ #extra dd,#sections button:not([aria-pressed=true]),#addHome{font-weight:400}
+ #addHome{font-size:13px;position:relative;min-height:32px}
+ #addHome::before{content:"";position:absolute;inset:-6px 0}
+ #sections button{min-height:44px}
+ #extra small{font-size:12px}
+
+}
+@media(max-width:719px) and (max-height:550px){
+ .tools{grid-template-columns:repeat(2,44px)}
+}

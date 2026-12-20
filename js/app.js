@@ -9,9 +9,9 @@ const settings=window.PINKUS_SETTINGS;
 const saved=new Set(),money=n=>'₹'+n.toLocaleString('en-IN');
 let selected=false;
 let current=0,view='home',zoom=1,x=0,y=0,googleMap=null,timeout,drag=null;
-// Keep the geographic scale fixed. Move only the floating interface.
+// Keep the geographic scale fixed. Only the top map controls animate.
 const glide=(()=>{
- const root=document.documentElement, nav=document.querySelector('nav');
+ const root=document.documentElement;
  const tools=document.querySelector('.tools'), target=$('recenter');
  const duration=1350;
  let state=null, running=[];
@@ -28,9 +28,9 @@ const glide=(()=>{
    root.style?.removeProperty('--base-drawer');
  }
  function arm(){
-   if(!nav.animate||!root.style||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+   if(!tools.animate||!root.style||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
    release();
-   state={nav:anchorPoint(nav),target:anchorPoint(target),until:performance.now()+2500};
+   state={target:anchorPoint(target),until:performance.now()+2500};
    root.style.setProperty('--base-sheet',innerHeight*.54+'px');
    root.style.setProperty('--base-drawer',innerHeight*.61+'px');
  }
@@ -46,18 +46,18 @@ const glide=(()=>{
      const m=new DOMMatrixReadOnly(transform);
      return {x:m.m41,y:m.m42};
    };
-   const n=offset(nav),t=offset(tools);
+   const t=offset(tools);
    running.forEach(a=>a.cancel());running=[];
-   const next=anchorPoint(nav),aim=anchorPoint(target);
+   const aim=anchorPoint(target);
    function slide(el,prev,end,delta){
-     const dx=prev.x-end.x+delta.x,dy=prev.y-end.y+delta.y;
+     const dx=prev.x-end.x+delta.x;
+     const dy=prev.y-end.y+delta.y;
      if(Math.abs(dx)+Math.abs(dy)<.5)return;
      running.push(el.animate([{transform:'translate3d('+dx+'px,'+dy+'px,0)'},{transform:'translate3d(0,0,0)'}],
        {duration,easing:'cubic-bezier(.24,.05,.18,1)'}));
    }
-   for(const el of [nav,card,$('restore')])slide(el,old.nav,next,n);
    slide(tools,old.target,aim,t);
-   state={...old,nav:next,target:aim};
+   state={...old,target:aim};
  }
  document.addEventListener('fullscreenchange',()=>{
    if(document.fullscreenElement===root && state){
@@ -313,7 +313,7 @@ $('explore').onclick=()=>show('mapTab');
 // Pick a target in the unobstructed area. A selected marker is anchored near its lower left.
 function anchor(){
  const dock=card.hidden?null:card.getBoundingClientRect();
- const navTop=innerHeight-108;
+ const navTop=innerWidth<720?document.querySelector('nav').getBoundingClientRect().top:innerHeight-108;
  if(dock && innerWidth>=720)return [(dock.right+innerWidth)/2,innerHeight*.5+16];
  const bottom=dock?dock.top:navTop;
  return [innerWidth*.5-10,Math.max(52,bottom*.5+17)];

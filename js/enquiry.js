@@ -68,8 +68,15 @@ window.Enquiry = (() => {
     el('editPhone').hidden = show;
     phone.disabled = consent.disabled = !show;
   }
-  el('enquire').onclick = () => {
-    if (!items.length) return;
+  let fromDetails=false;
+  el('enquire').onclick=()=>startRequest([...saved].map(i=>offers[i]),false);
+  function startRequest(selection,single){
+    if(!selection.length)return;
+    items=selection;
+    fromDetails=single;
+    el('cancelContact').textContent=single?'Back to details':'Back to shortlist';
+    el('property').hidden=true;
+    el('heart').hidden=true;
     el('selection').textContent = items.map(o=>o.name).join(' · ');
     result.textContent = 'Preview only. Nothing will be sent or stored on a server.';
     send.hidden = false;
@@ -88,8 +95,10 @@ window.Enquiry = (() => {
   phone.oninput = () => {consent.checked = false; approvedNumber = '';};
   el('cancelContact').onclick = () => {
     dialog.hidden=true;
-    el('saved').hidden=false;
-    el('enquire').focus({preventScroll:true});
+    el('saved').hidden=fromDetails;
+    el('property').hidden=!fromDetails;
+    el('heart').hidden=!fromDetails;
+    el(fromDetails?'detailEnquire':'enquire').focus({preventScroll:true});
   };
   form.onsubmit = e => {
     e.preventDefault();
@@ -114,6 +123,7 @@ window.Enquiry = (() => {
     }
   };
   function detail(o){
+    el('detailEnquire').onclick=()=>startRequest([o],true);
     el('detailChat').onclick=()=>prepare(()=>[o]);
   }
   return {render,detail};

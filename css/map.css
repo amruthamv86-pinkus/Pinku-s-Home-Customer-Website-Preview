@@ -109,7 +109,7 @@ body{margin:0;color:white;background:#faf0f4;font:16px Nunito,system-ui,sans-ser
 .tools button,dialog{background:#fffffff5;color:#24191e;box-shadow:var(--shadow);backdrop-filter:blur(16px)}
 .tools{right:14px;top:calc(14px + env(safe-area-inset-top));display:grid;gap:7px}
 .tools button{height:43px;width:43px;font-size:22px}
-main{left:0;right:0;width:100%;bottom:calc(var(--bottom) + var(--bar) + 14px);container-type:inline-size;
+main{left:0;right:0;width:100%;bottom:calc(var(--bottom) + var(--bar) + var(--dock-gap,14px));container-type:inline-size;
  --corner:clamp(22px,7vw,34px);--sheet:min(clamp(396px,var(--base-sheet,54dvh),480px),calc(100dvh - var(--bar) - var(--bottom) - 34px));
  border-radius:var(--corner);overflow:hidden;box-shadow:0 10px 28px #16324c38}
 #signature{position:absolute;top:calc(100% + 3px);left:0;width:100%;text-align:center;color:#293341;font-size:12px;font-weight:700;line-height:17px;text-shadow:0 0 3px white,0 0 6px white,0 0 9px white;pointer-events:none}
@@ -189,14 +189,14 @@ header,.row,.area,button,.rent{display:flex;align-items:center}
 header{justify-content:space-between;flex:none;height:44px;margin:8px 14px;pointer-events:none}
 header button{pointer-events:auto}
 #minimise,#restore{width:44px;height:44px;font-size:24px;background:#e2f3fff0;color:#122738;box-shadow:0 2px 10px #15213233;border:1px solid white}
-#restore{position:fixed;z-index:4;bottom:calc(var(--bottom) + var(--bar) + 14px);left:var(--edge,14px)}
+#restore{position:fixed;z-index:4;bottom:calc(var(--bottom) + var(--bar) + var(--dock-gap,14px));left:var(--edge,14px)}
 #property:has(#more[aria-expanded=true]),#saved,#contact{height:calc(100% - 60px);padding:11px 4.5cqw;min-height:0}
 #contact,#saved{overflow:hidden}
 #listBody,#request{height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
 #listBody{display:flex;flex-direction:column;gap:8px}
 #listBody #items{max-height:none;margin:0;flex:1 0 auto;overflow:visible}
 #listBody #explore{flex-shrink:0}
-#listBody #actions{margin:0}
+
 #listBody #items:has(p){display:grid;place-items:center}
 
 
@@ -347,3 +347,4 @@ output:empty{display:none}
 #shortlistBody{display:flex;flex:1;flex-direction:column;gap:8px}
 #saved h2{font-size:clamp(18px,5.2cqw,25px)}
 @media(max-height:550px){.tools{grid-template-columns:repeat(2,40px);gap:4px}.tools button{width:38px;height:38px}}
+
