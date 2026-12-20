@@ -1,0 +1,336 @@
+
+
+/* Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+ */
+@font-face{font-family:Nunito;font-weight:400;font-display:swap;src:url(../assets/regular.woff) format("woff")}
+@font-face{font-family:Nunito;font-weight:700;font-display:swap;src:url(../assets/bold.woff) format("woff")}
+/* Keep layout sizing separate from embedded fonts. */
+*,*::before,*::after{box-sizing:border-box}
+:root{--selection:#ffda3a;--brand:#EA4C89;accent-color:var(--brand)}
+body{margin:0;color:white;background:#faf0f4;font:16px Nunito,system-ui,sans-serif;font-feature-settings:"ss01" 1;font-kerning:normal;overflow:hidden;--bottom:calc(26px + env(safe-area-inset-bottom));--bar:clamp(61px,15vw,68px);--shadow:0 5px 20px #55233822,0 1px 4px #55233815}
+[hidden]{display:none!important}
+#scene,#real,canvas{position:fixed;inset:0;width:100%;height:100%}
+#scene{touch-action:none;cursor:grab;overflow:hidden}
+#scene:active{cursor:grabbing}
+#real{z-index:0}
+.tools,nav,main{position:fixed;z-index:3}
+.tools button,dialog{background:#fffffff5;color:#24191e;box-shadow:var(--shadow);backdrop-filter:blur(16px)}
+.tools{right:14px;top:calc(14px + env(safe-area-inset-top));display:grid;gap:7px}
+.tools button{height:43px;width:43px;font-size:22px}
+main{left:0;right:0;width:100%;bottom:calc(var(--bottom) + var(--bar) + 14px);container-type:inline-size;
+ --corner:clamp(22px,7vw,34px);--sheet:min(clamp(396px,54dvh,480px),calc(100dvh - var(--bar) - var(--bottom) - 34px));
+ border-radius:var(--corner);overflow:hidden;box-shadow:0 10px 28px #16324c38}
+#signature{position:absolute;top:calc(100% + 3px);left:0;width:100%;text-align:center;color:#293341;font-size:12px;font-weight:700;line-height:17px;text-shadow:0 0 3px white,0 0 6px white,0 0 9px white;pointer-events:none}
+nav{left:50%;translate:-50% 0;width:96vw}
+nav.glass{
+ bottom:var(--bottom);height:var(--bar);display:flex;align-items:stretch;gap:4px;padding:4px;
+ border:1px solid #fff;border-radius:48px;
+ background:linear-gradient(170deg,#fcffff82,#b1d0e88a 65%,#e6f6ff9c);
+ -webkit-backdrop-filter:blur(8px) saturate(1.25);backdrop-filter:blur(8px) saturate(1.25);
+ box-shadow:inset 0 1px 4px white,inset 0 -2px 5px #fff9,0 4px 12px #1f344f42;
+}
+nav button.glass{
+ display:flex;flex-direction:column;align-items:center;gap:2px;flex:1 1 0;min-width:0;
+ border:1px solid #fffe;border-radius:42px;line-height:1.12;
+ background:linear-gradient(150deg,#f1fdffb5,#aed0e754 60%,#f7fdff96);
+ color:#0e1c33;font-size:clamp(13px,3.35vw,16px);
+ box-shadow:inset 0 1px 3px white,inset 0 -2px 5px #edfaffab,0 1px 6px #39597626;
+}
+nav button.glass[aria-pressed=true]{
+ background:#ffdf24;
+ color:white;font-weight:700;text-shadow:0 1px 3px #79144358;
+ box-shadow:0 1px 6px #a6265544;
+}
+nav svg{font-size:clamp(21px,5.4vw,26px);stroke-width:2.05}
+dialog p{margin:9px 0 14px;color:#624753}
+dialog button{background:#211b1f;color:white;border-radius:22px;min-height:44px;padding:7px 14px;font-size:14px}
+dialog .cancel{background:#fbe7f0;color:#482035}
+#saved p{margin:0;font-size:clamp(14px,3.85vw,17px);line-height:1.35}
+#saved h2{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#total{flex:none;white-space:nowrap;margin-left:auto;font-size:clamp(15px,4vw,18px);letter-spacing:0}
+#items{margin:clamp(10px,3.4vw,17px) 0;overflow:auto;max-height:min(145px,20dvh);overscroll-behavior:contain}
+#items div{display:flex;align-items:center;gap:6px;border-top:1px solid #fff9}
+#items button{min-width:0;overflow-wrap:anywhere;min-height:44px;background:transparent;border-radius:16px;justify-content:flex-start;text-align:left;flex:1;font-size:16px}
+#items .delete{flex:0 0 44px;justify-content:center;color:white;font-size:24px}
+#explore{max-width:100%;background:linear-gradient(#fffffff7,#ffffffd9);color:#101d30;border:1px solid white;border-radius:28px;min-height:clamp(39px,9.5vw,46px);padding:7px 17px;font-size:clamp(14px,3.5vw,16px);font-weight:700;margin-left:auto;box-shadow:inset 0 1px 4px white,0 2px 8px #15223330}
+dialog{width:min(90vw,390px);font:inherit}
+dialog::backdrop{background:#41122866;backdrop-filter:blur(5px)}
+dialog input{width:100%;font:inherit;padding:12px;border:1px solid #d3abba;border-radius:15px;margin-bottom:12px}
+dialog form>div{display:flex;gap:8px;flex-wrap:wrap}
+#scene .pin{position:absolute;translate:-16% -87%}
+.pin{width:clamp(33px,8.5vw,41px);aspect-ratio:1;box-shadow:0 2px 6px #66293e55;border-radius:50% 50% 50% 13%;font:italic bold clamp(25px,6.4vw,30px) Georgia;background:linear-gradient(135deg,#f22378,var(--brand));border:2px solid white;color:white}
+.pin[data-saved=true]{background:#21191e}
+.pin[aria-pressed=true]{background:var(--brand);border:3px solid var(--selection);z-index:1;width:47px;height:47px}
+.pin[aria-pressed=true][data-saved=true]{background:#21191e}
+#tip{
+ position:fixed;z-index:4;left:0;top:0;display:grid;grid-template-columns:minmax(0,1fr) 32px;align-items:center;
+ gap:7px;width:min(192px,calc(100vw - 16px));padding:9px 9px 9px 13px;border-radius:24px 24px 24px 6px;
+ text-align:left;font:700 13px/1.32 Nunito,sans-serif;font-feature-settings:"ss01" 1;touch-action:manipulation;
+ --tail:#c8e2f3;
+ background:linear-gradient(150deg,#f1fdffed,#bddff3e6 60%,#e5f5ffef);
+ color:#000;border:2px solid #fff;
+ box-shadow:inset 0 1px 4px white,inset 0 -2px 6px #edfaff,0 3px 12px #39597645;
+ -webkit-backdrop-filter:blur(10px) saturate(1.25);backdrop-filter:blur(10px) saturate(1.25);
+}
+#tip .name{overflow-wrap:anywhere;display:block;font-size:16px;margin-bottom:2px;letter-spacing:-.3px}
+#tip .money{display:flex;justify-content:space-between;gap:4px;white-space:nowrap}
+#tip svg{width:31px;height:31px;border-radius:50%;padding:5px;border:1px solid white;background:#ffffff9c;color:black;box-shadow:inset 0 1px 4px white,0 1px 4px #39597626}
+#tip::before,#tip::after{content:"";position:absolute;left:var(--pointer);top:100%;transform:translateX(-50%);border:11px solid transparent;border-top:13px solid white;border-bottom:0}
+#tip::after{border-width:8px 8px 0;border-top:10px solid var(--tail);top:calc(100% - 2px)}
+#tip.below::before,#tip.below::after{top:auto;bottom:100%;transform:translateX(-50%) rotate(180deg)}
+#tip.below::after{bottom:calc(100% - 2px)}
+#tip:focus-visible{outline-color:#163c56}
+@media(min-width:720px) and (max-height:680px){
+ #extra dl{gap:.15em}
+ #extra small{margin-top:5px}
+}
+@media(max-width:360px){nav button.glass{font-size:12px}}
+@media(max-height:500px){.tools{gap:3px}.tools button{height:36px;width:36px}}
+article{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;
+ height:var(--sheet);border-radius:var(--corner);overflow:hidden;scrollbar-width:none;
+ background:#35465d;overscroll-behavior:contain;box-shadow:inset 0 0 0 1px #ffffffbd}
+article>img{position:absolute;object-position:50% 44%;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+header,.row,.area,button,.rent{display:flex;align-items:center}
+.row{justify-content:space-between}
+header{justify-content:space-between;flex:none;height:44px;margin:8px 14px;pointer-events:none}
+header button{pointer-events:auto}
+#minimise,#restore{width:44px;height:44px;font-size:24px;background:#e2f3fff0;color:#122738;box-shadow:0 2px 10px #15213233;border:1px solid white}
+#restore{position:fixed;z-index:4;bottom:calc(var(--bottom) + var(--bar) + 14px);left:var(--edge,14px)}
+#property:has(#more[aria-expanded=true]),#saved,#contact{height:calc(100% - 60px);padding:11px 4.5cqw;min-height:0}
+#contact,#saved{overflow:hidden}
+#listBody,#request{height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#listBody{display:flex;flex-direction:column;gap:8px}
+#listBody #items{max-height:none;margin:0;flex:1 0 auto;overflow:visible}
+#listBody #explore{flex-shrink:0}
+#listBody #actions{margin:0}
+#listBody #items:has(p){display:grid;place-items:center}
+
+
+
+@media(max-height:550px){#heart{max-width:44px}}
+article[data-list=true] img{object-position:50% 44%}
+button{justify-content:center;font:inherit;font-feature-settings:inherit;cursor:pointer;border:0;padding:0;border-radius:50%;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .18s ease,background-color .2s}
+button:active{transform:scale(.93)}
+button:focus-visible{outline:3px solid #ffdd58;outline-offset:3px}
+svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.glass{background:rgba(55,35,45,.82);border:1px solid #ffffffa3;box-shadow:inset 0 1px 1px #ffffff35,0 3px 10px #38102418}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+.glass{background:linear-gradient(135deg,#ffffff40,#d6eeff22),var(--glass-base,#3b162733);-webkit-backdrop-filter:blur(var(--glass-blur,3cqw)) saturate(115%);backdrop-filter:blur(var(--glass-blur,3cqw)) saturate(115%)}
+}
+/* The image continues behind each panel. Keep the tint translucent. */
+/* Transmitted light, the reflected sky and the polished rim are separate layers. */
+.glass.info{
+ position:relative;isolation:isolate;flex:none;align-self:stretch;width:auto;min-width:0;margin:0 4px;
+ max-height:100%;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain;
+ border:1.5px solid #fff;border-radius:clamp(20px,6.2vw,32px);
+ padding:clamp(14px,4.25vw,21px) clamp(16px,4.7vw,23px);
+ color:#fff;text-shadow:0 1px 4px #14253880;
+ background:linear-gradient(115deg,#535735,#a36b35 36%,#52718a 80%,#346484);
+ box-shadow:0 2px 7px #11274446,0 -1px 5px #183b4c21;
+}
+.glass.info:before,.glass.info:after{content:"";position:absolute;pointer-events:none;z-index:-1}
+.glass.info:before{
+ bottom:-1px;left:-5px;width:calc(100% + 10px);height:var(--sheet);
+ background:var(--photo) center 44%/cover no-repeat;
+ filter:blur(clamp(9px,3vw,18px)) saturate(1.25) brightness(1.12);
+ transform:scale(1.05);transform-origin:50% 80%;
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ .glass.info{
+  background:#27374718;
+  -webkit-backdrop-filter:blur(clamp(9px,3vw,18px)) saturate(1.3) brightness(1.08);
+  backdrop-filter:blur(clamp(9px,3vw,18px)) saturate(1.3) brightness(1.08);
+ }
+ .glass.info:before{display:none}
+}
+.glass.info:after{
+ inset:0;border-radius:inherit;
+ background:
+  radial-gradient(ellipse at 37% 31%,#ffae4166,transparent 36%),
+  radial-gradient(ellipse at 62% 22%,#ffb55b40,transparent 20%),
+  radial-gradient(ellipse at 97% 50%,#10477092,transparent 51%),
+  linear-gradient(102deg,#1e391f4d,#51311438 39%,#16466d7d 94%),
+  linear-gradient(175deg,#fff5e63d,transparent 26%,#92d8ff14 74%,#d9f8ff94);
+ box-shadow:inset 0 1px 4px #fffc,inset 0 -2px 7px #dcfaffd9,inset 0 0 13px #b8eaff50;
+}
+#heart{width:44px;aspect-ratio:1;font-size:clamp(25px,6.2vw,32px);border:1.4px solid #fffd}
+#heart[aria-pressed=true]{background:#ffffffee;color:var(--brand)}
+#heart[aria-pressed=true] svg{fill:currentColor;animation:beat .35s ease}
+@keyframes beat{50%{transform:scale(1.24)}}
+h1,h2{font-size:clamp(23px,6.55vw,30px);font-weight:700;letter-spacing:-.028em;line-height:1.15;margin:0}
+.area{font-size:clamp(14px,4vw,18px);gap:6px;margin:6px 0 10px;line-height:1.3}
+.area svg{font-size:1.22em}
+.row{border-top:1px solid #fffd;padding-top:9px;gap:4px}
+.rent{min-width:0;flex-wrap:wrap;gap:2px 8px;font-size:clamp(13px,3.85vw,17px);white-space:nowrap}
+strong{font-size:clamp(24px,6.95vw,32px);line-height:1.2;letter-spacing:-.022em}
+#more{color:#192535;background:white;width:clamp(44px,10vw,52px);aspect-ratio:1;flex:none;font-size:25px}
+#more svg{transition:transform .2s}
+#more[aria-expanded=true] svg{transform:rotate(135deg)}
+/* Keep the rounded glass and its lighting outside the scrolling content. */
+#property{display:flex;flex-direction:column;flex:0 1 auto;min-height:0;overflow:hidden}
+#propertyBody,#extra{flex:1 1 auto;display:flex;flex-direction:column;min-height:0}
+#propertyBody>h1,#propertyBody>.area,#propertyBody>.row,#sections{flex:none}
+#sectionBody,#property.compact #propertyBody{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;min-height:0;flex:1 1 auto}
+#property.compact #propertyBody{display:block}
+#property.compact #sectionBody{overflow:visible}
+
+#property:has(#more[aria-expanded=true]) .area{margin:3px 0 5px}
+#property:has(#more[aria-expanded=true]) .row{padding-top:5px}
+#sections{display:flex;gap:4px;margin-bottom:9px}
+#sections button,#locateHome{min-height:40px;border:1px solid #fffa;background:#ffffff18;border-radius:25px;flex:1;font-size:clamp(12px,3.4vw,14px);font-weight:700}
+#sections button[aria-pressed=true]{background:#ffdf24;color:#21191e;text-shadow:none}
+#locateHome{padding:0 14px;margin-top:8px}
+#extra{font-size:clamp(14px,3.8vw,17px);border-top:1px solid #fffa;margin-top:9px;padding-top:9px}
+dl{display:grid;grid-template-columns:1fr auto;gap:.35em;margin:0}
+dd{margin:0;text-align:right;font-weight:700}
+small{display:block;font-size:.85em;margin:.85em 0 .25em}
+output{position:absolute;top:20%;right:4vw;font-size:13px;border-radius:50px;padding:.55em 1em;background:#331824e6;pointer-events:none;z-index:1}
+output:empty{display:none}
+/* One card shape for all tabs. Leave the desktop map usable beside the card. */
+@media(min-width:720px){
+ body{--edge:clamp(16px,2vw,30px);--bottom:calc(30px + env(safe-area-inset-bottom));
+      --drawer:min(480px,45vw,max(320px,61dvh));--bar:66px}
+ main,nav{left:var(--edge);right:auto;translate:none;width:var(--drawer)}
+ main{--corner:clamp(23px,3vw,33px)}
+ .tools{top:20px;right:var(--edge)}
+ .glass.info{padding:clamp(14px,4cqw,20px) 4.7cqw}
+ h1,h2{font-size:clamp(23px,6.55cqw,30px)}
+ strong{font-size:clamp(24px,6.95cqw,32px)}
+ .area,#saved p{font-size:clamp(14px,4cqw,18px)}
+ .rent{font-size:clamp(13px,3.85cqw,17px)}
+ #items{margin:12px 0;max-height:138px}
+ #items button{font-size:15px}
+ #items .delete{font-size:24px}
+ #more{width:clamp(44px,11cqw,54px)}
+ #heart{font-size:28px}
+ nav button.glass{font-size:15px}
+ output{right:16px}
+}
+@media(max-height:550px){
+ .glass.info{padding:8px 15px}
+ .glass.info:after{min-height:100%}
+ .area{margin:3px 0}
+ .row{padding-top:2px}
+ h1,h2,strong{font-size:21px}
+}
+@media(prefers-reduced-motion:reduce){*,#heart[aria-pressed=true] svg{transition:none!important;animation:none!important}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ nav.glass{background:#e4f4fff5}
+ nav button.glass{background:#ffffffb8}
+ nav button.glass[aria-pressed=true]{background:#ffdf24}
+}
+
+#welcome{
+ --art:min(128vw,112vh,1250px);
+ --art:min(128vw,112dvh,1250px);
+ /* Sofa seam at x=729 in the 1486px illustration */
+ --split:calc(50% - var(--art) * 14 / 1486);
+ --glide:2.2s;
+ position:fixed;inset:0;z-index:100000;color:#211b14;overflow:hidden;isolation:isolate
+}
+#welcome .leaf{position:absolute;inset:0;background:#fff5e9;transition:transform var(--glide) cubic-bezier(.42,0,.35,1);will-change:transform}
+#welcome .east{visibility:hidden;clip-path:inset(0 0 0 var(--split))}
+#welcome.opening .west{clip-path:inset(0 calc(100% - var(--split)) 0 0);transform:translateX(calc(0px - var(--split) - 1px))}
+#welcome.opening .east{visibility:visible;transform:translateX(calc(100% - var(--split) + 1px))}
+#welcome .drawing{position:absolute;top:50%;left:50%;width:var(--art);aspect-ratio:1486/1058;transform:translate(-50%,-53%);pointer-events:none}
+#welcome img{position:absolute;inset:0;display:block;width:100%;height:100%;mask-image:linear-gradient(90deg,transparent,#000 5% 95%,transparent);object-fit:contain}
+#welcome button{transition:opacity .35s ease}
+#welcome.opening button{opacity:0;pointer-events:none}
+
+#welcome button{position:absolute;bottom:max(16px,env(safe-area-inset-bottom));right:max(20px,env(safe-area-inset-right));display:flex;gap:10px;align-items:center;background:transparent;font-size:15px;font-weight:700;padding:0 10px;min-height:44px;border-radius:30px}
+#welcome button span{display:grid;place-items:center;background:#ffdf24;width:32px;height:32px;border-radius:50%;font-size:20px}
+@media(max-aspect-ratio:4/5){#welcome button{right:50%;transform:translateX(50%);bottom:max(10dvh,env(safe-area-inset-bottom));white-space:nowrap}}
+@media(max-height:500px){#welcome{--art:min(126vw,102dvh)}#welcome button{bottom:3px;right:4px;transform:none}}
+@media(prefers-reduced-motion:reduce){#welcome{transition:none}}
