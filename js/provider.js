@@ -44,8 +44,8 @@
       url.search = new URLSearchParams({key, callback, v: 'weekly', loading: 'async'}).toString();
       script.src = url.href;
       script.async = true;
-      script.onerror = () => fail(new Error('Unable to load map. Reload to retry.'));
-      timer = setTimeout(() => fail(new Error('Map loading timed out. Reload to retry.')), 30000);
+      script.onerror = () => fail(new Error('sdk-network'));
+      timer = setTimeout(() => fail(new Error('sdk-timeout')), 30000);
       document.head.append(script);
     });
     return sdkPromise;
@@ -53,10 +53,12 @@
 
   async function createGoogleAdapter(container, options) {
     await loadSdk(options.key, options.onAuthFailure);
+    options.stage?.('libraries');
     const maps = global.google.maps;
     const { Map: GoogleMap, Circle } = await maps.importLibrary('maps');
     const { AdvancedMarkerElement } = await maps.importLibrary('marker');
     if (authenticationError) throw authenticationError;
+    options.stage?.('initialization');
     const map = new GoogleMap(container, {
       center: coordinates(options.center),
       zoom: options.zoom,

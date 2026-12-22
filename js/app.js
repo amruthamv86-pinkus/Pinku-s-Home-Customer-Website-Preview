@@ -84,13 +84,40 @@ async function enterFullscreen(event){
 function marker(i){
  const b=document.createElement('button');b.className='pin';b.textContent='P';b.setAttribute('aria-label','View '+homes[i][0]+' sample home');
  b.setAttribute('aria-controls','tip');
- b.onclick=e=>{e.stopPropagation();enterFullscreen(e);selectPin(i);Activity.record("Property selected",[offers[i]]);if(googleMap&&googleMap.getZoom()<settings.tooltipMinZoom){show('mapTab');googleMap.reset(geo[i],settings.tooltipMinZoom);return}openTip(i,e.detail===0)};return b;
+ b.dataset.name=offers[i].name;
+ b.onclick=e=>{
+   e.stopPropagation();enterFullscreen(e);selectPin(i);
+   Activity.record("Property selected",[offers[i]]);
+   focusProperty(i,e.detail===0);
+ };
+ return b;
+}
+let pendingTip=null, cityView=true;
+function focusProperty(i,keyboard=false,center=false){
+ const m=googleMap;
+ if(!m){if(center)reset();openTip(i,keyboard);return}
+ const zoom=Math.max(m.getZoom(),settings.tooltipMinZoom);
+ if(!center && zoom===m.getZoom()){openTip(i,keyboard);return}
+ show('mapTab');
+ const request=pendingTip={i,keyboard};
+ cityView=false;
+ m.onceIdle(()=>{
+   if(pendingTip===request && googleMap===m && current===i)openTip(i,keyboard);
+ });
+ m.reset(geo[i],zoom);
+ // A reset to an unchanged camera may produce no idle event.
+ if(center && m.getZoom()===zoom && pendingTip===request && m.contains(geo[i])){
+   const point=m.project(geo[i]);
+   if(point && Math.abs(point.x-innerWidth/2)<2 && Math.abs(point.y-innerHeight/2)<2){
+     requestAnimationFrame(()=>{if(pendingTip===request && googleMap===m)openTip(i,keyboard)});
+   }
+ }
 }
 const pins=homes.map((_,i)=>{let b=marker(i);scene.append(b);return b}),livePins=[];
 const tip=$('tip');
 let idle;
 function dismissTip(){
- clearTimeout(idle);tip.hidden=true;
+ pendingTip=null;clearTimeout(idle);tip.hidden=true;
 }
 let shade=null, shadeFrame=0;
 function paintShade(){
@@ -105,6 +132,7 @@ function paintShade(){
  el.style.opacity=shade.opacity;
 }
 function selectPin(i){
+ cityView=false;
  if(selected && current===i)return;
  current=i; selected=true;
  const target={...geo[i],x:homes[i][2],y:homes[i][3],opacity:1};
@@ -194,7 +222,7 @@ function switchSection(id){
  }
 }
 for(const button of sectionButtons)button.onclick=()=>switchSection(button.getAttribute('aria-controls'));
-$('locateHome').onclick=()=>{show('mapTab');reset();(googleMap?livePins:pins)[current].click()};
+$('locateHome').onclick=e=>focusProperty(current,e.detail===0,true);
 function details(open){if(open)switchSection('costs');extra.hidden=!open;more.setAttribute('aria-expanded',open);more.setAttribute('aria-label',open?'Hide room details':'Show room details')}
 const restore=$('restore'), minimise=$('minimise');
 const scrollers=[bodyPanel,sectionBody,$('request'),$('listBody')];
@@ -354,15 +382,27 @@ function reveal(force=false,navigation=false){
 $('recenter').onclick=()=>{
  dismissTip();selectPin(current);repaint();reveal(true);
 };
+// Keep the Whitefield preview pins within reach on narrow portrait screens.
+function cityZoom(){
+ return Math.min(settings.initialMapZoom,innerWidth<570?10:11);
+}
+$('overview').onclick=()=>{
+ if(!googleMap)return;
+ show('mapTab');
+ cityView=true;
+ googleMap.reset(settings.overviewCenter,cityZoom());
+};
 function syncZoom(){
  const z=googleMap?googleMap.getZoom():zoom;
+ $('real').dataset.labels=googleMap&&z>=settings.markerLabelMinZoom?'on':'off';
  $('minus').disabled=z<=(googleMap?8:.300001);
  $('plus').disabled=!googleMap&&z>=3;
 }
 function scale(f,a=innerWidth/2,b=innerHeight/2,dx=0,dy=0){
+ pendingTip=null;
  if(!tip.hidden)show('mapTab');
  if(googleMap){
-   if(selected)googleMap.onceIdle(()=>reveal(true));
+   if(selected&&!cityView)googleMap.onceIdle(()=>{if(!cityView)reveal(true)});
    googleMap.zoomTo(Math.max(8,googleMap.getZoom()+(f>1?1:-1)));
    return;
  }
@@ -401,6 +441,8 @@ scene.onpointerup=scene.onpointercancel=scene.onlostpointercapture=e=>{
  if(!pointers.size){if(!drag&&e.type==='pointerup')show('mapTab');drag=null}
 };
 function mode(id,label){
+ $('overview').hidden=id!=='google';
+ $('locateHome').textContent=id==='google'?'View on Google Maps ↗':'View on sample map ↗';
  document.documentElement.setAttribute('data-provider',id);
  $('mapMode').textContent=label;
 }
@@ -417,31 +459,52 @@ function blocked(reason){
 }
 $('demoChoice').onclick=sample;
 $('retryMap').onclick=()=>location.reload();
-// Background choice is controlled by the operator only.
+const mapErrors={
+ auth:'Google Maps reported an authentication failure. Check the allowed website, Maps JavaScript API access and billing.',
+ 'sdk-network':'The Google Maps script could not be downloaded. Check your connection and browser filters.',
+ 'sdk-timeout':'The Google Maps script did not respond within 30 seconds. Reload to retry.',
+ libraries:'The Google Maps libraries could not be loaded. Reload to retry.',
+ initialization:'The map could not be created. Reload to retry.',
+ tiles:'The map tiles did not arrive within 18 seconds. Check your connection and retry.',
+ markers:'The map loaded, but the property pins could not be created. Report this map error.',
+ controls:'The map loaded, but its controls could not start. Report this map error.',
+ sdk:'The Google Maps loader could not start. Reload to retry.'
+};
 async function connectMap(key){
- let failed=false;
- function fail(){
+ let failed=false, stage='sdk', timer;
+ function fail(code){
    if(failed)return;
    failed=true;
-   blocked('The map could not be verified. Check the connection, allowed website, Maps JavaScript API and billing.');
+   clearTimeout(timer);
+   dismissTip();
+   blocked(mapErrors[code]||mapErrors.sdk);
  }
  try{
    $('real').hidden=false;
-   const m=await PinkusMapProvider.create($('real'),{key,center:geo[current],zoom:settings.initialMapZoom,onAuthFailure:fail});
+   const m=await PinkusMapProvider.create($('real'),{
+     key,center:settings.overviewCenter,zoom:cityZoom(),
+     stage:name=>{
+       stage=name;
+       if(name==='libraries')timer=setTimeout(()=>fail('libraries'),30000);
+     },
+     onAuthFailure:()=>fail('auth')
+   });
+   clearTimeout(timer);
    if(failed)return;
-   let watchdog;
-   try{
-     const ok=await Promise.race([m.tilesReady,new Promise(resolve=>{watchdog=setTimeout(()=>resolve(false),18000)})]);
-     if(!ok||failed)return fail();
-   }finally{clearTimeout(watchdog)}
+   stage='tiles';
+   const ok=await Promise.race([m.tilesReady,new Promise(resolve=>{timer=setTimeout(()=>resolve(false),18000)})]);
+   clearTimeout(timer);
+   if(!ok||failed)return fail('tiles');
+   stage='markers';
    googleMap=m;
    homes.forEach((h,i)=>{
      const pin=marker(i);
      livePins.push(pin);
      m.createMarker(geo[i],pin,h[0]+' sample');
    });
+   stage='controls';
    m.onBackgroundClick(()=>show('mapTab'));
-   m.onDragStart(()=>{if(!tip.hidden)show('mapTab')});
+   m.onDragStart(()=>{pendingTip=null;if(!tip.hidden)show('mapTab')});
    m.onZoom(()=>{syncZoom();if(!tip.hidden)show('mapTab')});
    m.onIdle(placeTip);
    if(selected)paintShade();
@@ -449,7 +512,9 @@ async function connectMap(key){
    repaint();
    mode('google','Google Maps · Demo homes');
    Activity.map('Google map ready');syncZoom();reveal();
- }catch{fail()}
+ }catch(error){
+   fail(['sdk-network','sdk-timeout'].includes(error?.message)?error.message:stage);
+ }
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!Gallery.active()&&!document.querySelector('dialog[open]')){if(!restore.hidden)restore.onclick();else if(!$('contact').hidden)$('cancelContact').click();else if(!extra.hidden)details(false);else show('mapTab')}});
 window.addEventListener('resize',()=>{if(Gallery.active())return;if(!googleMap)draw();if(!tip.hidden)placeTip();else reveal()});show('mapTab');reset();

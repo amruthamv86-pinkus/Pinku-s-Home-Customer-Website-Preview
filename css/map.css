@@ -101,10 +101,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 :root{--selection:#ffda3a;--brand:#EA4C89;accent-color:var(--brand)}
 body{margin:0;color:white;background:#faf0f4;font:16px Nunito,system-ui,sans-serif;font-feature-settings:"ss01" 1;font-kerning:normal;overflow:hidden;--bottom:calc(26px + env(safe-area-inset-bottom));--bar:clamp(61px,15vw,68px);--shadow:0 5px 20px #55233822,0 1px 4px #55233815}
 [hidden]{display:none!important}
-#scene,#real,canvas{position:fixed;inset:0;width:100%;height:100%}
+#scene,#real,#scene canvas{position:fixed;inset:0;width:100%;height:100%}
 #scene{touch-action:none;cursor:grab;overflow:hidden}
 #scene:active{cursor:grabbing}
 #real{z-index:0}
+#real .pin{position:relative;overflow:visible}
+#real .pin::after{display:none}
+#real[data-labels="on"] .pin[aria-pressed="false"]::after{
+ content:attr(data-name);display:block;position:absolute;top:calc(100% + 4px);left:50%;
+ transform:translateX(-50%);background:white;color:#93244c;white-space:nowrap;
+ font:700 12px/1.3 Nunito,system-ui,sans-serif;padding:3px 9px;border-radius:15px;
+ box-shadow:0 2px 8px #18263730;pointer-events:none
+}
 .tools,nav,main{position:fixed;z-index:3}
 .tools button,dialog{background:#fffffff5;color:#24191e;box-shadow:var(--shadow);backdrop-filter:blur(16px)}
 .tools{right:14px;top:calc(14px + env(safe-area-inset-top));display:grid;gap:7px}
