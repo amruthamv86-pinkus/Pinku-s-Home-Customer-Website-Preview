@@ -458,14 +458,14 @@ function blocked(reason){
  Activity.map('Google map failed');
 }
 $('demoChoice').onclick=sample;
-$('retryMap').onclick=()=>location.reload();
+$('tileRetry').onclick=$('retryMap').onclick=()=>location.reload();
 const mapErrors={
  auth:'Google Maps reported an authentication failure. Check the allowed website, Maps JavaScript API access and billing.',
  'sdk-network':'The Google Maps script could not be downloaded. Check your connection and browser filters.',
  'sdk-timeout':'The Google Maps script did not respond within 30 seconds. Reload to retry.',
  libraries:'The Google Maps libraries could not be loaded. Reload to retry.',
  initialization:'The map could not be created. Reload to retry.',
- tiles:'The map tiles did not arrive within 18 seconds. Check your connection and retry.',
+ layout:'The map has no visible space. Restore the browser window and reload.',
  markers:'The map loaded, but the property pins could not be created. Report this map error.',
  controls:'The map loaded, but its controls could not start. Report this map error.',
  sdk:'The Google Maps loader could not start. Reload to retry.'
@@ -476,12 +476,19 @@ async function connectMap(key){
    if(failed)return;
    failed=true;
    clearTimeout(timer);
+   $('tileRetry').hidden=true;
    dismissTip();
    blocked(mapErrors[code]||mapErrors.sdk);
  }
  try{
    $('real').hidden=false;
-   const m=await PinkusMapProvider.create($('real'),{
+   const host=$('googleCanvas');
+   const visible=()=>host.getBoundingClientRect().width>0 && host.getBoundingClientRect().height>0;
+   if(!visible()){
+     await new Promise(resolve=>requestAnimationFrame(resolve));
+     if(!visible())return fail('layout');
+   }
+   const m=await PinkusMapProvider.create(host,{
      key,center:settings.overviewCenter,zoom:cityZoom(),
      stage:name=>{
        stage=name;
@@ -491,10 +498,6 @@ async function connectMap(key){
    });
    clearTimeout(timer);
    if(failed)return;
-   stage='tiles';
-   const ok=await Promise.race([m.tilesReady,new Promise(resolve=>{timer=setTimeout(()=>resolve(false),18000)})]);
-   clearTimeout(timer);
-   if(!ok||failed)return fail('tiles');
    stage='markers';
    googleMap=m;
    homes.forEach((h,i)=>{
@@ -510,8 +513,21 @@ async function connectMap(key){
    if(selected)paintShade();
    scene.hidden=true;
    repaint();
-   mode('google','Google Maps · Demo homes');
-   Activity.map('Google map ready');syncZoom();reveal();
+   mode('google','Loading Google Maps…');
+   syncZoom();reveal();
+   // Tiles can finish after controls become usable. Never discard a running map on a timer.
+   timer=setTimeout(()=>{
+     if(failed || googleMap!==m)return;
+     $('mapMode').textContent='Map tiles pending';
+     $('tileRetry').hidden=false;
+   },18000);
+   m.tilesReady.then(()=>{
+     if(failed || googleMap!==m)return;
+     clearTimeout(timer);
+     $('tileRetry').hidden=true;
+     mode('google','Google Maps · Demo homes');
+     Activity.map('Google map ready');
+   });
  }catch(error){
    fail(['sdk-network','sdk-timeout'].includes(error?.message)?error.message:stage);
  }

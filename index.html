@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Pinku’s Home · Welcome · Map preview</title>
-<link rel="stylesheet" href="css/map.css?v=city-map-2">
+<link rel="stylesheet" href="css/map.css?v=map-recovery-1">
 <link rel="stylesheet" href="css/gallery.css">
 <link rel="stylesheet" href="css/enquiry.css">
 </head>
@@ -21,7 +21,8 @@
 <small id="keyNote">Use a website-restricted browser key only. This preview asks again on each reload.</small>
 </form></div>
 <div id="scene" aria-label="Illustrative Whitefield map"><canvas aria-hidden="true"></canvas><div id="radiusShade" aria-hidden="true" hidden></div></div>
-<div id="real" hidden></div>
+<div id="real" hidden><div id="googleCanvas"></div></div>
+<button id="tileRetry" type="button" hidden>Reload map</button>
 <span id="mapMode" role="status">Loading Google Maps…</span>
 <div id="mapProblem" hidden role="alertdialog" aria-labelledby="mapTitle"><div><h2 id="mapTitle">Google Maps unavailable</h2><p id="mapReason"></p><button id="retryMap">Enter key again</button><button id="demoChoice">Explore sample map</button></div></div>
 <div class="tools">
@@ -114,14 +115,14 @@
 <footer><button id="waCopy">Copy message</button><button id="waCancel">Cancel</button></footer>
 </dialog>
 <dialog id="full"><h2>Shortlist full</h2><p>Remove a home to make room for this one.</p><button id="manage">Manage shortlist</button><button class="cancel" id="keep">Keep exploring</button></dialog>
-<script defer src="settings.js?v=city-map-2"></script>
+<script defer src="settings.js?v=map-recovery-1"></script>
 <script defer src="js/activity.js"></script>
 <script defer src="catalog.js"></script>
-<script defer src="js/provider.js?v=city-map-2"></script>
+<script defer src="js/provider.js?v=map-recovery-1"></script>
 <script defer src="js/screen.js"></script>
-<script defer src="js/intro.js?v=city-map-2"></script>
+<script defer src="js/intro.js?v=map-recovery-1"></script>
 <script defer src="js/gallery.js"></script>
 <script defer src="js/enquiry.js"></script>
 <script defer src="js/map.js"></script>
-<script defer src="js/app.js?v=city-map-2"></script>
+<script defer src="js/app.js?v=map-recovery-1"></script>
 </body></html>

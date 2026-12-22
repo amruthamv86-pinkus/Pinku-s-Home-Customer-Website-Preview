@@ -104,7 +104,11 @@ body{margin:0;color:white;background:#faf0f4;font:16px Nunito,system-ui,sans-ser
 #scene,#real,#scene canvas{position:fixed;inset:0;width:100%;height:100%}
 #scene{touch-action:none;cursor:grab;overflow:hidden}
 #scene:active{cursor:grabbing}
-#real{z-index:0}
+#real{z-index:0;height:100vh;height:100dvh;overflow:hidden}
+#googleCanvas{position:relative;width:100%;height:100%}
+#tileRetry{position:fixed;top:calc(44px + env(safe-area-inset-top));left:10px;z-index:3;
+ color:#142537;background:#ffdf24;min-height:40px;border-radius:22px;padding:0 16px;font-weight:700}
+#mapMode{max-width:calc(100vw - 115px)}
 #real .pin{position:relative;overflow:visible}
 #real .pin::after{display:none}
 #real[data-labels="on"] .pin[aria-pressed="false"]::after{
