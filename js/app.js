@@ -367,7 +367,7 @@ function scale(f,a=innerWidth/2,b=innerHeight/2,dx=0,dy=0){
    return;
  }
  const z=Math.max(.30,Math.min(3,zoom*f));
- x=a+(x-a)*z/zoom+dx;y=b+(y-b)*z/zoom+dy;zoom=z;draw();
+ x=a+(x-a)*z/zoom+dx;y=b+(y-b)*z/zoom+dy;zoom=z;draw();syncZoom();
 }
 function zoomButton(f){
  scale(f);
@@ -407,7 +407,7 @@ function mode(id,label){
 function sample(){
  $('mapProblem').hidden=true;
  $('real').hidden=true;scene.hidden=false;googleMap=null;
- mode('sample','Sample map · Demo homes');reset();Activity.map('Sample map ready');
+ mode('sample','Sample map · Demo homes');reset();syncZoom();Activity.map('Sample map ready');
 }
 function blocked(reason){
  scene.hidden=true;$('real').hidden=true;googleMap=null;
@@ -453,14 +453,31 @@ async function connectMap(key){
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!Gallery.active()&&!document.querySelector('dialog[open]')){if(!restore.hidden)restore.onclick();else if(!$('contact').hidden)$('cancelContact').click();else if(!extra.hidden)details(false);else show('mapTab')}});
 window.addEventListener('resize',()=>{if(Gallery.active())return;if(!googleMap)draw();if(!tip.hidden)placeTip();else reveal()});show('mapTab');reset();
-if(location.protocol==='file:')sample();
-else{
- scene.hidden=true;
- const key=(settings.mapsBrowserKey||'').trim();
- if(!key)blocked('The website is missing its Google Maps browser key. The sample map is available for testing only.');
- else connectMap(key);
+const keyInput=$('key');
+if(location.protocol==='file:')$('keyNote').textContent='For a website-restricted key, open this page on your authorised website or localhost. The sample map works offline.';
+let started=false;
+function startPreview(key){
+ if(started)return;
+ started=true;
+ keyInput.value='';
+ $('keyGate').remove();
+ document.body.classList.remove('entering');
+ scene.hidden=!!key;
+ playCurtain();
+ if(key)connectMap(key);
+ else sample();
 }
-
+keyInput.oninput=()=>keyInput.setCustomValidity('');
+$('keyForm').onsubmit=e=>{
+ e.preventDefault();
+ const value=keyInput.value.trim();
+ if(!/^[A-Za-z0-9_-]{25,100}$/.test(value)){
+   keyInput.setCustomValidity('Check the Google Maps browser key and try again.');
+   keyInput.reportValidity();return;
+ }
+ startPreview(value);
+};
+$('useSample').onclick=()=>startPreview('');
 $('manage').onclick=()=>{pendingIndex=current;$('full').close();show('list')};
 $('keep').onclick=()=>$('full').close();
 function celebrate(){

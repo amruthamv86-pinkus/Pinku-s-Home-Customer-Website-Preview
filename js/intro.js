@@ -1,4 +1,4 @@
-(()=>{
+function playCurtain(){
  const intro=document.getElementById('welcome'),skip=intro.querySelector('button')
  const duration=window.PINKUS_SETTINGS.introMs
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -28,4 +28,4 @@
  let timer=setTimeout(finish,duration)
  if(reduced){finish();return}
 
-})()
+}

@@ -356,3 +356,17 @@ output:empty{display:none}
 #mapProblem #demoChoice{background:#e6f1fa}
 html[data-provider="google"] body{--bottom:calc(26px + env(safe-area-inset-bottom))}
 #minus:disabled,#plus:disabled{opacity:.56;cursor:default}
+
+
+body.entering>:not(#keyGate){display:none!important}
+#keyGate{position:fixed;inset:0;overflow:auto;display:grid;place-items:center;background:radial-gradient(ellipse at top right,#ffedb6,transparent 58%),#fff5e9;color:#192738;padding:18px}
+#keyForm{width:min(100%,405px);padding:clamp(20px,5vw,30px);background:#ffffffda;box-shadow:0 16px 48px #6c4e2020;border-radius:28px;border:1px solid white}
+#keyForm h1{font-size:28px;line-height:1.25;margin:12px 0 6px}
+#keyForm p{font-size:14px;color:#495968;margin:0 0 20px;line-height:1.45}
+#keyForm label{font-size:14px;font-weight:700}
+#keyForm input{margin:6px 0 14px;width:100%;font:inherit;background:white;border:1px solid #a7b7c3;border-radius:14px;padding:13px;color:#142636}
+#keyForm input:focus-visible{outline:3px solid #bcd9ec}
+#keyForm button{border-radius:24px;font-size:15px;min-height:46px;background:#ffdf24;font-weight:700;width:100%}
+#keyForm #useSample{margin-top:9px;background:#e7f3fc}
+#keyForm small{font-size:13px;line-height:1.45;color:#495968;margin-top:16px}
+#keyLogo{display:inline-grid;place-items:center;background:#ea4c89;color:white;width:44px;height:44px;border-radius:50% 50% 50% 13%;font:bold italic 32px Georgia}
