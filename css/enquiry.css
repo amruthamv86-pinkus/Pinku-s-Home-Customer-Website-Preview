@@ -48,3 +48,25 @@
 @media(max-width:719px) and (max-height:550px){
  .tools{grid-template-columns:repeat(2,44px)}
 }
+
+/* Only the homes scroll. Keep the actions reachable at the panel edge. */
+#listBody{overflow:hidden}
+#listBody h2{flex:none;margin:0}
+#shortlistBody{min-height:0}
+#listBody #items{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#ffffff90 transparent}
+#shortlistFooter{display:flex;align-items:stretch;gap:clamp(4px,1.4cqw,8px);flex:none}
+#shortlistFooter #actions:not([hidden]){display:contents}
+#shortlistFooter button{white-space:nowrap;flex:1 0 auto;min-height:44px;padding:5px 7px;gap:4px;margin:0}
+#shortlistFooter #explore{padding:4px 6px}
+#shortlistFooter:has(#actions[hidden]) #explore{flex:0 1 auto;margin-left:auto;padding-inline:17px}
+@container (max-width:385px){
+ #shortlistFooter #explore span{display:none}
+ #shortlistFooter #chat svg{width:18px;height:18px}
+ #shortlistFooter button,#shortlistFooter #explore{padding-inline:3px;gap:2px}
+}
+@container (max-width:329px){
+ #shortlistFooter button,#shortlistFooter #explore{font-size:13px}
+}
+@container (max-width:289px){
+ #shortlistFooter button,#shortlistFooter #explore{white-space:normal;font-size:12px}
+}

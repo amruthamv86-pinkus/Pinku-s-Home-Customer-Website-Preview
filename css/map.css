@@ -367,7 +367,6 @@ output:empty{display:none}
 #mapProblem button{width:100%;border-radius:24px;margin-top:8px;background:#ffdf24;min-height:44px;font-weight:700}
 #mapProblem #demoChoice{background:#e6f1fa}
 html[data-provider="google"] body{--bottom:calc(26px + env(safe-area-inset-bottom))}
-#minus:disabled,#plus:disabled{opacity:.56;cursor:default}
 
 
 body.entering>:not(#keyGate){display:none!important}

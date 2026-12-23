@@ -1,5 +1,7 @@
 // Map preview settings. No credentials or server pricing rules belong here.
 window.PINKUS_SETTINGS = Object.freeze({
+  // Website-restricted Maps JavaScript browser key only. Blank keeps tester mode.
+  mapsBrowserKey: '',
   tooltipIdleTimeoutSeconds: 45,
   maximumShortlistedProperties: 3,
   initialMapZoom: 11,

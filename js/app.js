@@ -225,7 +225,7 @@ for(const button of sectionButtons)button.onclick=()=>switchSection(button.getAt
 $('locateHome').onclick=e=>focusProperty(current,e.detail===0,true);
 function details(open){if(open)switchSection('costs');extra.hidden=!open;more.setAttribute('aria-expanded',open);more.setAttribute('aria-label',open?'Hide room details':'Show room details')}
 const restore=$('restore'), minimise=$('minimise');
-const scrollers=[bodyPanel,sectionBody,$('request'),$('listBody')];
+const scrollers=[bodyPanel,sectionBody,$('request'),$('items')];
 let scrollOffsets=[];
 minimise.onclick=()=>{
  scrollOffsets=scrollers.map(el=>el.scrollTop);
@@ -249,7 +249,7 @@ function show(v){
  view=v;card.hidden=v==='mapTab';$('saved').hidden=v!=='list';$('property').hidden=v!=='home';
  document.querySelector('article').dataset.list=String(v==='list');
  $('total').textContent=saved.size+' / '+settings.maximumShortlistedProperties;
- bodyPanel.scrollTop=0;sectionBody.scrollTop=0;$('listBody').scrollTop=0;
+ bodyPanel.scrollTop=0;sectionBody.scrollTop=0;$('items').scrollTop=0;
  for(const id of ['home','mapTab','list'])$(id).setAttribute('aria-pressed',id===v);
  const [area,rent,,,apartmentName]=homes[current];
  $('mapAddress').textContent=area+', Bengaluru';
@@ -395,8 +395,6 @@ $('overview').onclick=()=>{
 function syncZoom(){
  const z=googleMap?googleMap.getZoom():zoom;
  $('real').dataset.labels=googleMap&&z>=settings.markerLabelMinZoom?'on':'off';
- $('minus').disabled=z<=(googleMap?8:.300001);
- $('plus').disabled=!googleMap&&z>=3;
 }
 function scale(f,a=innerWidth/2,b=innerHeight/2,dx=0,dy=0){
  pendingTip=null;
@@ -409,11 +407,6 @@ function scale(f,a=innerWidth/2,b=innerHeight/2,dx=0,dy=0){
  const z=Math.max(.30,Math.min(3,zoom*f));
  x=a+(x-a)*z/zoom+dx;y=b+(y-b)*z/zoom+dy;zoom=z;draw();syncZoom();
 }
-function zoomButton(f){
- scale(f);
- if(!googleMap&&selected)reveal(true);
-}
-$('plus').onclick=()=>zoomButton(1.25);$('minus').onclick=()=>zoomButton(.8);
 scene.onwheel=e=>{e.preventDefault();scale(e.deltaY>0?.85:1.18,e.clientX,e.clientY)};
 const pointers=new Map();
 function pair(){
@@ -460,7 +453,7 @@ function blocked(reason){
 $('demoChoice').onclick=sample;
 $('tileRetry').onclick=$('retryMap').onclick=()=>location.reload();
 const mapErrors={
- auth:'Google Maps reported an authentication failure. Check the allowed website, Maps JavaScript API access and billing.',
+ auth:settings.mapsBrowserKey?'Google Maps access is unavailable. Please contact Pinku’s Home.':'Google Maps reported an authentication failure. Check the allowed website, Maps JavaScript API access and billing.',
  'sdk-network':'The Google Maps script could not be downloaded. Check your connection and browser filters.',
  'sdk-timeout':'The Google Maps script did not respond within 30 seconds. Reload to retry.',
  libraries:'The Google Maps libraries could not be loaded. Reload to retry.',
@@ -534,6 +527,7 @@ async function connectMap(key){
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!Gallery.active()&&!document.querySelector('dialog[open]')){if(!restore.hidden)restore.onclick();else if(!$('contact').hidden)$('cancelContact').click();else if(!extra.hidden)details(false);else show('mapTab')}});
 window.addEventListener('resize',()=>{if(Gallery.active())return;if(!googleMap)draw();if(!tip.hidden)placeTip();else reveal()});show('mapTab');reset();
+const browserKey=(settings.mapsBrowserKey||'').trim();
 const keyInput=$('key');
 if(location.protocol==='file:')$('keyNote').textContent='For a website-restricted key, open this page on your authorised website or localhost. The sample map works offline.';
 let started=false;
@@ -548,7 +542,13 @@ function startPreview(key){
  if(key)connectMap(key);
  else sample();
 }
-keyInput.oninput=()=>keyInput.setCustomValidity('');
+if(browserKey){
+ $('demoChoice').hidden=true;
+ $('retryMap').textContent='Retry map';
+ startPreview(browserKey);
+}else{
+ $('keyGate').hidden=false;
+ keyInput.oninput=()=>keyInput.setCustomValidity('');
 $('keyForm').onsubmit=e=>{
  e.preventDefault();
  const value=keyInput.value.trim();
@@ -559,6 +559,7 @@ $('keyForm').onsubmit=e=>{
  startPreview(value);
 };
 $('useSample').onclick=()=>startPreview('');
+}
 $('manage').onclick=()=>{pendingIndex=current;$('full').close();show('list')};
 $('keep').onclick=()=>$('full').close();
 function celebrate(){
